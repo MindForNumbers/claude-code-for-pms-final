@@ -23,6 +23,20 @@ Module 6 this file is a prompt library built from your own questions.
 
 ### 1.
 
+start module 1. and to get things started. I am a new pm for rook dispatch. help me onboard
+
 ### 2.
 
+tell me what the delta is between 4.1 and 4.2
+
 ### 3.
+
+this is still confusing to me. simplify it to me so i can onboard faster no jargon etc
+
+### 4.
+
+why did responders stop answering their phones
+
+### 5.
+
+explain how the ranking works

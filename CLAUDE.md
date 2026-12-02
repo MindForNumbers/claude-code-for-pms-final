@@ -26,4 +26,9 @@ certification. Everything in it is a fictional teaching scenario.
 
 ## Working context
 
-_You'll fill this in during Module 1._
+- Student is the new Dispatch PM and prefers plain language, no jargon.
+- Useful sources: Priya's handoff (00-rook/company/notes/handoff-from-priya.docx), the wiki's 4.2 release page and its comments, the Q3 roadmap, the pings and travel_times tables, and the code in 00-rook/code/dispatch-routing.
+- 4.2 (12 Aug) raised the weight on how close a responder is (0.45 to 0.60), lowered the weight on recent acceptance (0.40 to 0.25), and cut the ping wait from 90 to 60 seconds. Availability Confidence was committed to 4.2 on the roadmap but didn't ship.
+- Leading explanation (not yet confirmed): a missed ping counts the same as saying no, the score never recovers on its own, so responders who missed pings early in 4.2 sank down the list. Vesper, Farlight, The Undertow and Meteor Mite went from about 70–86 pings before 4.2 to 11–17 after. Taken share fell from about 77% a week to 54% in the release week.
+- Travel-time estimates are badly off for Vesper (~38 min estimated vs ~6 actual), The Gale and Sgt. Falkirk.
+- Open: Marcus's 14 Aug question (was the ranking change meant to apply to responders who'd been turning jobs down?) is unanswered. To do: confirm the loop with Wen Li, and get official weekly numbers and last August's numbers from Ravi to test Priya's seasonal explanation.
