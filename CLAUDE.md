@@ -26,9 +26,112 @@ certification. Everything in it is a fictional teaching scenario.
 
 ## Working context
 
-- Student is the new Dispatch PM and prefers plain language, no jargon.
-- Useful sources: Priya's handoff (00-rook/company/notes/handoff-from-priya.docx), the wiki's 4.2 release page and its comments, the Q3 roadmap, the pings and travel_times tables, and the code in 00-rook/code/dispatch-routing.
-- 4.2 (12 Aug) raised the weight on how close a responder is (0.45 to 0.60), lowered the weight on recent acceptance (0.40 to 0.25), and cut the ping wait from 90 to 60 seconds. Availability Confidence was committed to 4.2 on the roadmap but didn't ship.
-- Leading explanation (not yet confirmed): a missed ping counts the same as saying no, the score never recovers on its own, so responders who missed pings early in 4.2 sank down the list. Vesper, Farlight, The Undertow and Meteor Mite went from about 70–86 pings before 4.2 to 11–17 after. Taken share fell from about 77% a week to 54% in the release week.
-- Travel-time estimates are badly off for Vesper (~38 min estimated vs ~6 actual), The Gale and Sgt. Falkirk.
-- Open: Marcus's 14 Aug question (was the ranking change meant to apply to responders who'd been turning jobs down?) is unanswered. To do: confirm the loop with Wen Li, and get official weekly numbers and last August's numbers from Ravi to test Priya's seasonal explanation.
+The student is the new PM for Rook Dispatch (started Mon 24 Aug 2026,
+after Priya left on 21 Aug; no overlap). They prefer plain language and
+no jargon.
+
+### The company and products
+- Rook Industries sells software to independent masked responders and
+  the handlers and quartermasters who support them. Rook doesn't employ
+  responders. Revenue is a subscription per active responder. HQ is Site
+  Aleph; offices in Berlin and Singapore. Monthly releases (4.x).
+- **Rook Dispatch** (ours): gets the right responder to an incident.
+  Handlers use the web console; responders use the phone app.
+- **Rook Supply**: gear requisitions, maintenance, failure reports. Used
+  by handlers and quartermasters. It reads Dispatch's availability
+  record, so changes to that record's shape must be cleared with Supply.
+- Confidentiality: Rook never stores a responder's real identity.
+  Never design anything that assumes we know who someone is (Security
+  Policy 4.1).
+
+### The people (Team directory; 4.2 page comments use these roles)
+- Helen Achebe, Director of Product: the student's director. Owns the
+  roadmap and commitments.
+- Marcus Oyelaran, Engineering Manager ("engineering manager"): runs
+  Dispatch engineering. First stop when unsure; can pull rough numbers.
+- Wen Li, Staff Engineer ("staff engineer"), Berlin: built the ranking.
+  The only real source on how it works. Away 14–24 Aug.
+- Sofia Marino, Product Designer ("product designer"): console and phone
+  app. Ran the September interviews.
+- Ravi Menon, Data Analyst, Singapore: official weekly acceptance numbers.
+- Nadia Hoffmann, Support Lead ("support lead"), Berlin: tickets. Hears
+  handler complaints first.
+- Priya Raghunathan, previous Dispatch PM, left 21 Aug.
+
+### Vocabulary
+- Callout: a job that needs a responder. Ping: one callout offered to
+  one responder's phone. Outcomes: taken, turned down, missed (no answer
+  before the ping wait runs out). Turned down and missed both move the
+  ping to the next responder.
+- Ping wait: how long a ping stays on the phone (60s since 4.2, was 90s).
+- Routing priority: the ranking score. Inputs: proximity (travel-time
+  estimate), recent acceptance, capability match.
+- Capability tags: skills like flight, hazmat-tolerant, aquatic.
+- Acceptance rate (headline metric): share of pings taken. Time-to-accept:
+  median seconds to take. Coverage gap: nobody with the right skills was
+  available (different from nobody saying yes).
+- Mutual aid: responders covering for each other. Not supported yet.
+
+### Releases and roadmap
+- 4.0 (7 Apr): console navigation, profile redesign, routing override
+  audit log. 4.1 (16 Jun): travel-time proximity, bulk callout, push
+  reliability. 4.2 (12 Aug): proximity weight up (0.45 to 0.60), recent
+  acceptance down (0.40 to 0.25), ping wait 90s to 60s, console filters
+  persist, three bug fixes.
+- Q3 roadmap (last reviewed 30 Jun, all owned by Priya): Availability
+  Confidence was committed to 4.2 but didn't ship. Ping timeout tuning
+  and the ranking change shipped. Requisition approval chains committed
+  for 4.3 (Supply). Handler phone app and shared cover are Q4 exploration.
+- Product briefs: Routing Override Audit Log (shipped 4.0) and Bulk
+  Callout (shipped 4.1). Handler Phone App (8 Sep, Sofia, Q4 explore,
+  not staffed). Requisition Approval Chains (Supply; the brief has grown
+  well past its one-line ask; phasing undecided).
+
+### Other teams and sources
+- Supply depends on Dispatch: it reads the Responder Availability Record
+  to book gear maintenance into low-callout windows. Any change to how
+  Dispatch calculates availability lands in Supply's schedule with no
+  change on their side. Talk to Supply before touching availability.
+- Halloran (handler for Sgt. Bulwark) appears on both sides: asked for
+  bulk callout (Dispatch) and a second approval on big purchases (Supply).
+- Research: Sofia's four handler interviews (wiki, Customer interviews,
+  2–5 Sep): Mr. Ambrose (Captain Vantage), Aunt Dot (Vesper), Kip (Meteor
+  Mite and The Gale), Halloran (Sgt. Bulwark). Vesper and Meteor Mite are
+  two of the four responders whose pings nearly stopped after 4.2. Aunt
+  Dot's ask led to the Handler Phone App brief. Not yet read in full.
+- Availability Confidence (roadmap, one line): "Show a confidence score
+  alongside a responder's stated availability." No reason recorded for
+  why it slipped. Shared cover between responders = mutual aid, Q4 explore.
+- Support: database table support_tickets (29 Jun–7 Sep, ~155 tickets).
+  Not yet read.
+
+### What Priya left
+- Handoff note: 00-rook/company/notes/handoff-from-priya.docx. Her view:
+  the 4.2 drop is mostly seasonal and will recover in September; don't
+  let it become a revert debate.
+- Her to-dos for the student: (1) agree with Helen which items cut from
+  4.2 are still Q3 commitments; (2) write down how ranking works (no
+  document exists); (3) don't let filter-persistence tickets eat the
+  first month.
+
+### What's written down (and what isn't)
+- Written: product one-pager, glossary, release notes, roadmap, briefs,
+  routing code (00-rook/code/dispatch-routing) with a short changelog.
+- Not written: how ranking decides who gets pinged (only Wen and the code).
+
+### Where things stand on 4.2
+- Support tickets ran about 3x normal after release. About two thirds
+  say "my phone never goes off," one third "gone before I could answer."
+- Weekly taken share: about 77% before, 54% in release week, about 73%
+  by early September (pings table).
+- Leading explanation, not confirmed: a missed ping costs the same as a
+  no, the score never recovers on its own, so responders who missed
+  pings early in 4.2 sank down the list. Vesper, Farlight, The Undertow
+  and Meteor Mite went from 70–86 pings before to 11–17 after.
+- Travel-time estimates are far off for Vesper (~38 min vs ~6 actual),
+  The Gale and Sgt. Falkirk.
+- Open: Marcus asked on 14 Aug whether the ranking change was meant to
+  apply to responders who'd been turning jobs down; no answer recorded.
+  Marcus planned to regroup on 4.2 about a week after the student
+  started. To do: confirm with Wen; get official and last-August numbers
+  from Ravi.
