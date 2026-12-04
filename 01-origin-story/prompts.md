@@ -40,3 +40,7 @@ why did responders stop answering their phones
 ### 5.
 
 explain how the ranking works
+
+### 6.
+
+Anything else that could be beneficial from other departments that could help us onboard and give more context for rook dispatch.
