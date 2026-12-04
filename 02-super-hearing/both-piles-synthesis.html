@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4.2 Both Piles Reference</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a reference read-out for one PM, third in the set after interviews and tickets
+   IDEA a case file's cross-reference sheet: two witnesses side by side, where they agree and where each is blind
+   PICTURE a coverage board: every responder named in either pile, marked by which source sees them and what problem
+   COLOUR white panels, oxford blue band, magenta "gone before answer", blue "quiet", amber "overloaded"; night #070f26
+   TYPE Red Hat Display 700 + Red Hat Text
+   LAYOUT title band with TL;DR and figures, coverage board full width; two-column comparisons below; stacks on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0d1530,#e9edf7);--mute:light-dark(#4d5672,#a3acc6);--band:#0b1f4b;--acc:light-dark(#e0115f,#ff4d8d);--sup:light-dark(#3d63c9,#7d9bf0);--amb:light-dark(#d98e00,#f5c04a);--line:light-dark(#dde2ee,#1e2a4d);--panel:light-dark(#f4f6fb,#0d1838);--weak:light-dark(#b9c4e3,#33437a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px)}
+h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:14px}
+h3{font-size:18px;margin-bottom:8px}
+p{margin:0 0 12px;max-width:72ch}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:#fff}
+.top .src{color:#c3cdea;font-size:14px;margin-top:10px}
+.lede{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);margin-top:26px;align-items:start}
+.tldr{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:18px 20px}
+.tldr ul{margin:0;padding-left:20px}.tldr li{margin:6px 0}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fig1{border-top:2px solid rgba(255,255,255,.35);padding-top:10px}
+.fig1 b{display:block;font:700 clamp(30px,4vw,44px)/1 "Red Hat Display",sans-serif;white-space:nowrap}
+.fig1 span{font-size:14px;color:#d5dcf0}
+.fig1.hot b{color:#ff6b9d}
+.para{font-size:18px;line-height:1.6;max-width:80ch;border-left:4px solid var(--acc);padding-left:18px}
+.exec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+.scroll{overflow-x:auto}
+.board{width:100%;border-collapse:collapse;min-width:720px}
+.board th,.board td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:middle;font-size:14px}
+.board thead th{color:var(--mute);font-weight:500}
+.board tbody th{font-size:15px;white-space:nowrap}
+.src2{display:flex;gap:6px}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:13px;font-weight:700;white-space:nowrap;border:1.5px solid var(--sup);color:var(--sup)}
+.pill.on{background:var(--sup);color:#fff}
+.pill.off{border-color:var(--line);color:var(--mute)}
+.tag{display:inline-block;padding:2px 9px;border-radius:4px;font-size:13px;font-weight:700;white-space:nowrap;margin:2px 4px 2px 0;color:#fff}
+.t-g{background:var(--acc)}.t-q{background:var(--sup)}.t-o{background:var(--amb);color:#1a1200}
+.key{display:flex;flex-wrap:wrap;gap:18px;font-size:14px;color:var(--mute);margin-top:12px;align-items:center}
+.cmp{width:100%;border-collapse:collapse}
+.cmp th,.cmp td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top;font-size:15px}
+.cmp th{font-size:14px;color:var(--mute);font-weight:500}
+.cmp td:first-child{font-weight:700}
+.win{color:var(--acc);font-weight:700}
+.tl{position:relative;margin-top:20px}
+.lane{display:grid;grid-template-columns:8em minmax(0,1fr);gap:10px;align-items:center;margin:10px 0;font-size:14px}
+.trk{position:relative;height:30px;background:var(--panel);border-radius:4px}
+.seg{position:absolute;top:4px;bottom:4px;border-radius:3px}
+.mk{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--ink)}
+.axis{display:grid;grid-template-columns:8em minmax(0,1fr);gap:10px;font-size:13px;color:var(--mute)}
+.axis div{position:relative;height:20px}.axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.rel{position:absolute;top:-8px;bottom:-8px;border-left:2px dashed var(--acc)}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top;font-size:15px}
+.tbl th{font-size:14px;color:var(--mute);font-weight:500}
+.conf{display:inline-block;padding:2px 9px;border-radius:20px;font-size:13px;font-weight:700;white-space:nowrap}
+.hi{background:var(--acc);color:#fff}.md{background:var(--sup);color:#fff}
+q{font-style:italic;color:var(--mute)}
+.alt{background:var(--panel)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,48px)}
+ul.clean{margin:0;padding-left:20px}ul.clean li{margin:6px 0}
+ol{margin:0;padding-left:22px}ol li{margin:8px 0}
+.note{font-size:14px;color:var(--mute)}
+a{color:var(--sup)}
+@media(max-width:900px){.lede,.exec,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.lane,.axis{grid-template-columns:5.5em minmax(0,1fr);font-size:12px}.para{font-size:16px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute);font-weight:400}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section class="band top"><div class="wrap">
+  <h1>Together, interviews and tickets show two problems; each source alone would mislead</h1>
+  <p class="src">Rook Dispatch, release 4.2: reference sheet comparing four handler interviews (2–5 Sep) with 155 support tickets (29 Jun to 7 Sep). No ping data, code or release notes used. Working notes, for the PM.</p>
+  <div class="lede">
+    <div class="tldr">
+      <h3>TL;DR</h3>
+      <ul>
+        <li><b>Interviews alone:</b> a vivid but vague story. Pings vanish and some responders go quiet, with no counts or dates, so "August is always soft" can't be ruled out.</li>
+        <li><b>Adding tickets:</b> it becomes measurable. Volume tripled from release day, and there are two distinct problems that arrive in order: "gone before answer" first, "quiet" second.</li>
+        <li><b>The catch:</b> tickets only see the handlers who write in. Vesper, Meteor Mite and The Gale never appear in them, so the tickets miss the overloaded side and understate how many responders went quiet.</li>
+      </ul>
+    </div>
+    <div class="figs">
+      <div class="fig1 hot"><b>2</b><span>distinct problems, confirmed by both sources</span></div>
+      <div class="fig1"><b>3.6×</b><span>tickets a week after 4.2 (tickets only)</span></div>
+      <div class="fig1"><b>3</b><span>interviewed responders with zero tickets</span></div>
+      <div class="fig1"><b>1</b><span>responder in both sources: Captain Vantage</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>The one-paragraph version</h2>
+  <p class="para">Interviews alone tell a vague story. Three of four handlers say pings vanish before their responder can reach the phone, and Kip and Aunt Dot describe responders going oddly quiet, but none of them gives a count or a firm date, so "August is always soft" can't be ruled out. The support tickets make it concrete: weekly volume went from about 8 to about 28 from 12 August, and the vague symptom splits into two problems that arrive in order. First came 13 "gone before I could answer" tickets, starting on release day and fading. Then came 30 "my phone never goes off" tickets from 17 August, about just four responders (Farlight and The Undertow fell from about 12 pings a week to 1 or 2), and none of the 45 has been answered. But the tickets have a blind spot: Vesper, Meteor Mite and The Gale have no tickets at all, so the tickets miss both the overloaded side (The Gale "hasn't stopped") and how far the quiet spreads beyond the four responders whose handlers wrote in.</p>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>Coverage board: which source sees which responder</h2>
+  <div class="scroll"><table class="board" id="board"></table></div>
+  <div class="key">
+    <span class="tag t-g">Gone before answer</span><span class="tag t-q">Gone quiet</span><span class="tag t-o">Overloaded</span>
+    <span class="pill on">Seen</span><span class="pill off">Not seen</span>
+  </div>
+  <p class="note">Responders with only non-4.2 tickets are left out. Kip's interview mentions no lost pings, so Meteor Mite and The Gale have none recorded.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>What each source can and can't tell you</h2>
+  <div class="scroll"><table class="cmp stack">
+    <thead><tr><th>Question</th><th>Interviews (4)</th><th>Tickets (155)</th><th>Better source</th></tr></thead>
+    <tbody id="cmp"></tbody>
+  </table></div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>Timeline: when each source puts the trouble</h2>
+  <div class="tl" id="tl"></div>
+  <p class="note">Dashed line: 12 Aug, the first "gone before answer" ticket (the morning of the release). Bars show when each theme is active in tickets; markers show the interview dates and handler timing cues.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Executive summary</h2>
+  <div class="exec">
+    <div>
+      <p><b>The two sources agree</b> on two problems. Pings vanish while responders are already moving to answer, and some responders have gone quiet. Neither source mentions a seasonal dip, and neither shows a responder deliberately turning pings down after mid-August.</p>
+      <p><b>The tickets add</b> scale (about 8 to 28 a week), dates (12 Aug for vanishing, 17 Aug for quiet), the order the problems arrived in, and the fact that 45 of 45 are unanswered. They also show what 4.2 fixed: duplicate pings and pings for far-away jobs stopped.</p>
+    </div>
+    <div>
+      <p><b>The interviews add</b> the human mechanics: coming down the stairs, one boot on. They also hold the one link between the two problems: Aunt Dot sees both in Vesper. And they show the overloaded side, The Gale, which no ticket mentions.</p>
+      <p><b>Neither source shows</b> how many responders are really affected, who gained from 4.2, or why only some go quiet. That needs the ping data next.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>Combined insights</h2>
+  <div class="scroll"><table class="tbl stack">
+    <thead><tr><th>Insight</th><th>Interviews say</th><th>Tickets say</th><th>Confidence</th></tr></thead>
+    <tbody id="ins"></tbody>
+  </table></div>
+</div></section>
+
+<section class="band"><div class="wrap cols">
+  <div>
+    <h2>Where the sources pull apart</h2>
+    <ul class="clean">
+      <li><b>How serious it sounds.</b> Interviews are calm ("these things happen"); tickets become anxious ("starting to wonder if im still even in the system"). Handlers soften things in conversation.</li>
+      <li><b>Whose problem it is.</b> The quiet tickets are about Farlight, The Undertow, Corporal Ashgrove and Halfmoon. The quiet interview stories are about Vesper and Meteor Mite. The two sources overlap on no quiet responder at all.</li>
+      <li><b>Overload.</b> It appears only in Kip's interview (The Gale), never in tickets. People who are busy don't write in.</li>
+      <li><b>Filters.</b> Ambrose is pleased in his interview but also describes a silent reset. The tickets show 14 filter issues, including handlers reading the wrong list.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Blind spots in both</h2>
+    <ul class="clean">
+      <li>No responder speaks for themselves in either source.</li>
+      <li>There are no system numbers. Ping counts in tickets are handlers' estimates.</li>
+      <li>There's no view of who got more work after 4.2, apart from The Gale.</li>
+      <li>Neither explains why some responders go quiet and others don't.</li>
+      <li>Neither names 4.2 or the ranking as the cause. Handlers can't see either.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>Action plan</h2>
+  <div class="scroll"><table class="tbl stack">
+    <thead><tr><th>When</th><th>Action</th><th>Why both sources point here</th></tr></thead>
+    <tbody id="play"></tbody>
+  </table></div>
+</div></section>
+
+<section class="band"><div class="wrap cols">
+  <div>
+    <h2>Questions for the ping data</h2>
+    <ol>
+      <li>How many responders went quiet after 12 Aug, including those with no tickets, like Vesper and Meteor Mite?</li>
+      <li>Did each one's quiet spell start right after a lost ping?</li>
+      <li>Who got more pings after 12 Aug, and did The Gale?</li>
+      <li>How long do responders actually take to answer, compared with the time allowed?</li>
+      <li>Does the August dip appear in earlier years, or only this one?</li>
+    </ol>
+  </div>
+  <div>
+    <h2>Related pages</h2>
+    <ul class="clean">
+      <li><a href="https://claude.ai/artifact/YYfn5gdFXvRRymBeJarxRA">4.2 Interview Synthesis</a> (Lab A)</li>
+      <li><a href="https://claude.ai/artifact/M6gDVuZV6TV2oehuL7tPfS">4.2 Ticket Synthesis</a> (Lab B)</li>
+    </ul>
+    <h3 style="margin-top:20px">Suggested Lab C line</h3>
+    <p>The trouble with 4.2 is that pings vanish before responders can answer, and some responders then go almost silent. Tickets show the scale and timing, interviews show the mechanics, and only together do they show the problem is wider than either source.</p>
+  </div>
+</div></section>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m]));
+const T={g:["t-g","Gone before answer"],q:["t-q","Gone quiet"],o:["t-o","Overloaded"]};
+const rows=[
+ ["Vesper","Aunt Dot",1,0,"gq","Both problems, from the interview only"],
+ ["Meteor Mite","Kip",1,0,"q","\"Nothing coming in\" (interview only)"],
+ ["The Gale","Kip",1,0,"o","\"Hasn't stopped\" (interview only)"],
+ ["Captain Vantage","Mr. Ambrose",1,1,"g","Same story in both: coat on, one boot on"],
+ ["Sgt. Bulwark","Halloran",1,0,"g","Second-hand, downplayed; no ticket"],
+ ["Farlight","Linda Pruitt",0,1,"gq","12 → 2 pings a week; 11 tickets"],
+ ["The Undertow","Desmond Okafor",0,1,"gq","12 → 1 ping a week; 11 tickets"],
+ ["Corporal Ashgrove","Yusuf Demir",0,1,"q","10 → 7 pings a week"],
+ ["Halfmoon","Simone Fischer",0,1,"gq","11 → 7–8 pings a week"],
+ ["Sgt. Falkirk, Ironvale, Nightwell, Cindermark","4 handlers",0,1,"g","2 lost-ping tickets each"],
+ ["The Drift, Stormwrack, The Longcast","3 handlers",0,1,"g","1 lost-ping ticket each"]
+];
+const pill=(on,t)=>`<span class="pill ${on?"on":"off"}">${t}</span>`;
+document.getElementById("board").innerHTML=`<thead><tr><th>Responder</th><th>Handler</th><th>Seen in</th><th>Problem</th><th>Note</th></tr></thead><tbody>`+rows.map(r=>`<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td><td><div class="src2">${pill(r[2],"Interviews")}${pill(r[3],"Tickets")}</div></td><td>${[...r[4]].map(k=>`<span class="tag ${T[k][0]}">${T[k][1]}</span>`).join("")}</td><td>${esc(r[5])}</td></tr>`).join("")+`</tbody>`;
+const cmp=[
+ ["Is something wrong?","Yes: 3 of 4 handlers, unprompted","Yes: about 8 → 28 tickets a week","Both"],
+ ["When did it start?","\"Sometime in August,\" \"lately\"","12 Aug (vanish), 17 Aug (quiet)","Tickets"],
+ ["How many people?","4 handlers, 5 responders","12 handlers, 12 responders","Tickets"],
+ ["Is it one problem or two?","Blurred; Dot links them herself","Two, arriving in order, bridged by 2 tickets","Tickets"],
+ ["What does it feel like?","Stairs, suit half on, boots","Short, often stock wording","Interviews"],
+ ["Who got busier?","The Gale \"hasn't stopped\"","Nobody writes in about too many pings","Interviews"],
+ ["Is Rook responding?","\"If reports still went anywhere\"","45 of 45 still open","Tickets"],
+ ["Did 4.2 fix anything?","Filters praised","Duplicate and far-away ping complaints stop","Tickets"],
+ ["Is it seasonal?","Nobody says so","Nobody says so","Neither: needs ping data"]
+];
+document.getElementById("cmp").innerHTML=cmp.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td class="win">${esc(r[3])}</td></tr>`).join("");
+const s=Date.UTC(2026,7,1),e=Date.UTC(2026,8,8),p=(m,d)=>(Date.UTC(2026,m-1,d)-s)/(e-s)*100;
+const lanes=[
+ ["Gone before answer","var(--acc)",[[8,12,9,2]],[]],
+ ["Gone quiet","var(--sup)",[[8,17,9,8]],[]],
+ ["Interviews","var(--weak)",[[9,2,9,5]],[[8,19,"Ambrose's near-miss"]]]
+];
+const rel=p(8,12);
+document.getElementById("tl").innerHTML=lanes.map(l=>`<div class="lane"><span>${esc(l[0])}</span><div class="trk">${l[2].map(g=>`<i class="seg" style="left:${p(g[0],g[1])}%;width:${p(g[2],g[3])-p(g[0],g[1])}%;background:${l[1]}"></i>`).join("")}${l[3].map(m=>`<i class="mk" style="left:${p(m[0],m[1])}%" title="${esc(m[2])}"></i>`).join("")}<i class="rel" style="left:${rel}%"></i></div></div>`).join("")+`<div class="axis"><span></span><div>${[[8,1,"1 Aug"],[8,12,"12 Aug"],[8,24,"24 Aug"],[9,7,"7 Sep"]].map(t=>`<span style="left:${p(t[0],t[1])}%">${t[2]}</span>`).join("")}</div></div><p class="note" style="margin-top:8px">Black marker on the interview lane: about 19 Aug, Ambrose's "boot half on" near-miss. Gone-before-answer peaks in release week (7 tickets) then fades to 1; quiet peaks at 12 a week in late August.</p>`;
+const ins=[
+ ["A. Pings vanish while responders are already answering","3 of 4 handlers: stairs, suit, boots","13 tickets, 9 responders, from 12 Aug","hi","High"],
+ ["B. Some responders go nearly silent","Vesper and Meteor Mite","Farlight, The Undertow, Corporal Ashgrove, Halfmoon (30 tickets)","hi","High"],
+ ["C. The two are linked","Dot sees both in Vesper","2 tickets: first ping in days, then lost","md","Medium"],
+ ["D. The quiet is wider than tickets show","2 quiet responders with no tickets","Only 4 quiet responders, all from handlers who write in","md","Medium"],
+ ["E. Some responders got busier","The Gale \"hasn't stopped\"","Silent on this","md","Low–medium"],
+ ["F. Handlers are working blind and unanswered","Learn after the fact, nothing on screen","45 of 45 still open","hi","High"]
+];
+document.getElementById("ins").innerHTML=ins.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td><span class="conf ${r[3]}">${esc(r[4])}</span></td></tr>`).join("");
+const play=[
+ ["This week","Pull ping counts for every responder, before and after 12 Aug, not just the four with tickets","D, E: tickets miss Vesper, Meteor Mite, The Gale"],
+ ["This week","Reply to the 45 open tickets; call Aunt Dot and Kip back about Vesper and Meteor Mite","F, and the coverage gap"],
+ ["This week","Check whether each quiet spell started right after a lost ping","C"],
+ ["30–60 days","Decide the fix with the evidence in hand. Take it to Helen, including whether to undo part of 4.2, but keep what 4.2 fixed","A, B, C"],
+ ["Guardrail","Never size a problem from tickets alone: busy and quiet-but-polite responders don't write in","D, E"]
+];
+document.getElementById("play").innerHTML=play.map(r=>`<tr>${r.map((v,i)=>`<td>${i===0?`<b>${esc(v)}</b>`:esc(v)}</td>`).join("")}</tr>`).join("");
+}
+</script>
+</body>
+</html>

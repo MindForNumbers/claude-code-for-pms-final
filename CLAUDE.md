@@ -135,3 +135,20 @@ no jargon.
   Marcus planned to regroup on 4.2 about a week after the student
   started. To do: confirm with Wen; get official and last-August numbers
   from Ravi.
+
+### Module 2 findings (interviews + tickets)
+- Interviews (Sofia, 2–5 Sep): 3 of 4 handlers say pings vanish while
+  the responder is already moving to answer; Dot (Vesper) and Kip
+  (Meteor Mite quiet, The Gale overloaded) describe quiet spells. Nobody
+  calls it seasonal. Student wants analysis to follow the evidence,
+  including reverting part of 4.2 if warranted.
+- Tickets: about 8/week before, about 28/week after 12 Aug. 13 "gone
+  before answer" tickets from 12 Aug (fading), 30 "quiet" from 17 Aug
+  (growing), all about Farlight, The Undertow, Corporal Ashgrove,
+  Halfmoon. 2 tickets link them (first ping in days, then missed). All
+  45 still open. Duplicate-ping and far-away-ping complaints stopped.
+- Tickets miss Vesper, Meteor Mite and The Gale entirely, so the quiet
+  problem is wider than the tickets show and overload is invisible there.
+- Pages in 02-super-hearing: interview-synthesis.html,
+  ticket-synthesis.html, both-piles-synthesis.html (also published as
+  private artifacts). Student likes TL;DR, exec summary, tables, charts.

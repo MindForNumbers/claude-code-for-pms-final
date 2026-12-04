@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4.2 Ticket Synthesis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a research read-out for one PM, dense and plain, sister page to the interview synthesis
+   IDEA a support desk's case log: verdict on top, then the queue that backs it
+   PICTURE weekly ticket volume as stacked bars, 4.2 themes in magenta and blue rising out of a flat grey base
+   COLOUR white panels, oxford blue band, magenta for "gone before answer", blue for "quiet"; night #070f26
+   TYPE Red Hat Display 700 + Red Hat Text
+   LAYOUT title band with TL;DR and figures, volume chart full width beneath; stacks on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0d1530,#e9edf7);--mute:light-dark(#4d5672,#a3acc6);--band:#0b1f4b;--acc:light-dark(#e0115f,#ff4d8d);--sup:light-dark(#3d63c9,#7d9bf0);--fil:light-dark(#f2a900,#f5c04a);--oth:light-dark(#cfd5e4,#2c385e);--line:light-dark(#dde2ee,#1e2a4d);--panel:light-dark(#f4f6fb,#0d1838);--weak:light-dark(#b9c4e3,#33437a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px)}
+h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:14px}
+h3{font-size:18px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:70ch}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:#fff}
+.top .src{color:#c3cdea;font-size:14px;margin-top:10px}
+.lede{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);margin-top:26px;align-items:start}
+.tldr{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:18px 20px}
+.tldr ul{margin:0;padding-left:20px}.tldr li{margin:6px 0}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fig1{border-top:2px solid rgba(255,255,255,.35);padding-top:10px}
+.fig1 b{display:block;font:700 clamp(30px,4vw,44px)/1 "Red Hat Display",sans-serif;white-space:nowrap}
+.fig1 span{font-size:14px;color:#d5dcf0}
+.fig1.hot b{color:#ff6b9d}
+.exec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+.scroll{overflow-x:auto}
+.vol{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:6px;align-items:end;height:300px;border-bottom:2px solid var(--ink);position:relative;margin-top:30px}
+.col{display:flex;flex-direction:column-reverse;height:100%;justify-content:flex-start;position:relative}
+.col i{display:block;width:100%}
+.col .tot{position:absolute;left:0;right:0;text-align:center;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.rel{position:absolute;top:-24px;bottom:0;border-left:2px dashed var(--acc)}
+.rel span{position:absolute;top:0;left:6px;font-size:13px;color:var(--acc);white-space:nowrap;font-weight:700}
+.wks{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:6px;font-size:13px;color:var(--mute);text-align:center;margin-top:6px}
+.key{display:flex;flex-wrap:wrap;gap:18px;font-size:14px;color:var(--mute);margin-top:14px}
+.key span{display:flex;gap:6px;align-items:center}.key i{width:14px;height:14px;border-radius:3px;display:inline-block}
+.g{background:var(--acc)}.q{background:var(--sup)}.f{background:var(--fil)}.o{background:var(--oth)}.qm{background:linear-gradient(90deg,var(--sup) 50%,var(--acc) 50%)}
+.mult{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.sm h3{font-size:16px}.sm p{font-size:14px;color:var(--mute);margin:0 0 8px}
+.sm .fig{position:relative;height:150px}.sm svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font:13px "Red Hat Text",sans-serif;fill:var(--ink)}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top;font-size:15px}
+.tbl th{font-size:14px;color:var(--mute);font-weight:500}
+.tbl td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.conf{display:inline-block;padding:2px 9px;border-radius:20px;font-size:13px;font-weight:700;white-space:nowrap}
+.hi{background:var(--acc);color:#fff}.md{background:var(--sup);color:#fff}.lo{background:var(--weak);color:var(--ink)}
+q{font-style:italic;color:var(--mute)}
+.alt{background:var(--panel)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,48px)}
+ul.clean{margin:0;padding-left:20px}ul.clean li{margin:6px 0}
+ol{margin:0;padding-left:22px}ol li{margin:8px 0}
+.note{font-size:14px;color:var(--mute)}
+.hb{display:grid;gap:8px}
+.hr{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:15px}
+.hr .tr{height:18px;background:var(--panel);border-radius:3px;overflow:hidden;display:flex}
+.hr em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:900px){.lede,.exec,.cols{grid-template-columns:minmax(0,1fr)}.mult{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.vol{height:220px;gap:3px}.wks{gap:3px;font-size:11px}.col .tot{font-size:11px}.mult{grid-template-columns:minmax(0,1fr)}.hr{grid-template-columns:minmax(0,1fr) 3em}.hr .tr{grid-column:1/-1;grid-row:2}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section class="band top"><div class="wrap">
+  <h1>Tickets tripled after 12 August: first "gone before I could answer," then "my phone never goes off"</h1>
+  <p class="src">Rook Dispatch, release 4.2: what 155 support tickets say. Source: rook-database, support_tickets, 29 Jun to 7 Sep 2026. Tickets only, no interviews or ping data. Working notes, for the PM.</p>
+  <div class="lede">
+    <div class="tldr">
+      <h3>TL;DR</h3>
+      <ul>
+        <li><b>Volume tripled.</b> Tickets went from about 8 a week before 4.2 to about 28 a week after.</li>
+        <li><b>Two complaints, in sequence.</b> Pings vanishing mid-answer started on release day and then faded. Responders going quiet started five days later and kept growing.</li>
+        <li><b>The quiet is concentrated.</b> Four responders account for all 30 quiet tickets: Farlight and The Undertow dropped from about 12 pings a week to 1 or 2.</li>
+        <li><b>Nobody has been answered.</b> All 45 tickets about these two problems are still open. Every ticket filed before 4.2 is closed.</li>
+      </ul>
+    </div>
+    <div class="figs">
+      <div class="fig1 hot"><b>3.6×</b><span>tickets per week, after vs before 4.2</span></div>
+      <div class="fig1"><b>45 of 45</b><span>vanish or quiet tickets still open</span></div>
+      <div class="fig1"><b>11</b><span>responders hit by a ping vanishing mid-answer</span></div>
+      <div class="fig1"><b>12 → 1</b><span>The Undertow's pings a week, per his handler</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Weekly tickets: 4.2 themes appear from release week on</h2>
+  <div class="scroll"><div style="min-width:560px">
+    <div class="vol" id="vol"></div>
+    <div class="wks" id="wks"></div>
+  </div></div>
+  <div class="key">
+    <span><i class="g"></i>Gone before answer</span>
+    <span><i class="q"></i>Responder gone quiet</span>
+    <span><i class="qm"></i>First in days, then missed</span>
+    <span><i class="f"></i>Filter problems after 4.2</span>
+    <span><i class="o"></i>Everything else</span>
+  </div>
+  <p class="note">Weeks start Monday. The 10 Aug week includes two days before the release. The 7 Sep week holds one day only.</p>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>Executive summary</h2>
+  <div class="exec">
+    <div>
+      <p>Before 4.2, handlers filed about 8 tickets a week, mostly feature requests and gear problems, and every one was closed. From release day, volume more than tripled. The new tickets fall into two 4.2 themes and one smaller one.</p>
+      <p><b>Gone before answer (13 tickets across 9 responders, plus 2 that followed a quiet spell).</b> This starts the morning of 12 August, peaks in release week and then fades. It is spread widely: almost every handler has one.</p>
+      <p><b>Responder gone quiet (30 tickets, 4 responders).</b> This starts on 17 August and grows each week. It comes from just four handlers, and their tone gets more anxious over time. Two tickets show both problems: the first ping in five or nine days, then lost before the responder could answer.</p>
+    </div>
+    <div>
+      <p><b>Filters (14 tickets).</b> These are mostly welcome. But four say filters reset without warning, and two say a handler read the wrong list or missed responders as a result. That makes it more than a cosmetic issue.</p>
+      <p><b>What 4.2 got right:</b> the duplicate-notification complaints, three before the release, stop completely. Complaints about pings for jobs far from home, six before, also stop.</p>
+      <p><b>What to do:</b> answer the 45 open tickets, check ping counts for the four quiet responders, and find out whether the quiet started for each of them right after a lost ping. If the evidence points to undoing part of 4.2, take it to Helen.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Pings a week, as handlers report them</h2>
+  <p class="note">Numbers taken from the handlers' own tickets. The dashed line is the usual rate each handler quotes. These are not system data.</p>
+  <div class="mult" id="mult"></div>
+</div></section>
+
+<section class="band alt"><div class="wrap cols">
+  <div>
+    <h2>Who files what</h2>
+    <p class="note">4.2 tickets by responder. Magenta = gone before answer, blue = quiet.</p>
+    <div class="hb" id="hb"></div>
+  </div>
+  <div>
+    <h2>Before vs after 12 August</h2>
+    <div class="scroll"><table class="tbl">
+      <thead><tr><th>Theme</th><th>Before</th><th>After</th></tr></thead>
+      <tbody>
+        <tr><td>Ping gone before answer</td><td class="n">0</td><td class="n">13</td></tr>
+        <tr><td>Responder gone quiet</td><td class="n">0</td><td class="n">30</td></tr>
+        <tr><td>First in days, then missed</td><td class="n">0</td><td class="n">2</td></tr>
+        <tr><td>Filter problems or thanks</td><td class="n">2</td><td class="n">14</td></tr>
+        <tr><td>Pinged for a far-away job</td><td class="n">6</td><td class="n">0</td></tr>
+        <tr><td>Same ping arrived twice</td><td class="n">3</td><td class="n">0</td></tr>
+        <tr><td>Tickets still open</td><td class="n">0 of 48</td><td class="n">83 of 107</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Before = 29 Jun to 11 Aug. After = 12 Aug to 7 Sep. Missed-out-of-signal (one, July) is counted as other.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Five insights, ranked by evidence</h2>
+  <div class="scroll"><table class="tbl stack">
+    <thead><tr><th>Insight</th><th>Why it matters</th><th>Strongest quote</th><th>Confidence</th></tr></thead>
+    <tbody id="ins"></tbody>
+  </table></div>
+</div></section>
+
+<section class="band alt"><div class="wrap cols">
+  <div>
+    <h2>Tensions and hidden incentives</h2>
+    <ul class="clean">
+      <li><b>"Not complaining," then asking every day.</b> Handlers open politely ("Flagging for the record") and end at "I do not know what to tell her." The polite start hides how serious it is.</li>
+      <li><b>Handlers blame themselves first.</b> Almost every quiet ticket says "nothing looks wrong on our side," and responders ask whether their account is still active. They suspect a fault on Rook's side but can't see it.</li>
+      <li><b>Filters are liked and risky at once.</b> There are thank-yous for saved filters, and in the same weeks handlers read the wrong list or miss responders because a filter reset or stayed on unseen.</li>
+      <li><b>The numbers don't quite agree.</b> The Undertow is "nothing since 21 Aug" on 26 Aug but "two pings in seven days" on 28 Aug. Handlers estimate; treat their counts as direction, not data.</li>
+      <li><b>Stock wording.</b> Many tickets use identical sentences across different handlers, for example "phone buzzed, by the time i unlocked it, gone." Counts may overstate how many independent voices there are.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>What nobody mentioned</h2>
+    <ul class="clean">
+      <li>No ticket comes from a responder. All of them go through handlers.</li>
+      <li>No ticket after 12 August says a responder deliberately turned a ping down.</li>
+      <li>No ticket complains about too many pings. If anyone got busier, they didn't write in.</li>
+      <li>No one mentions the release, 4.2, the ranking or a seasonal dip. Only the filter tickets connect anything to "an update."</li>
+      <li>There's no sign of a reply from Rook on any 4.2 ticket.</li>
+      <li>Only 13 handlers file tickets at all. Handlers who don't write in are invisible here.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Action plan</h2>
+  <div class="scroll"><table class="tbl stack">
+    <thead><tr><th>When</th><th>Action</th><th>Follows from</th><th>Effort</th></tr></thead>
+    <tbody id="play"></tbody>
+  </table></div>
+</div></section>
+
+<section class="band alt"><div class="wrap cols">
+  <div>
+    <h2>Questions to close the gaps</h2>
+    <ol>
+      <li>For Farlight, The Undertow, Corporal Ashgrove and Halfmoon: what happened to their last few pings before the quiet began?</li>
+      <li>Why are these four quiet when 8 other responders who also lost pings aren't writing in about quiet?</li>
+      <li>Who is getting more pings since 12 August, and why have none of them written in?</li>
+      <li>Who owns replies to these tickets, and why have none of the 45 been answered?</li>
+      <li>Do filters reset on every release, and can the console warn when they do?</li>
+    </ol>
+  </div>
+  <div>
+    <h2>Parked: not about 4.2</h2>
+    <div class="scroll"><table class="tbl">
+      <thead><tr><th>Ask</th><th>Tickets</th></tr></thead>
+      <tbody>
+        <tr><td>Dark mode</td><td class="n">4</td></tr>
+        <tr><td>Supply: slow approvals, ignored priority, wrong sizes, back orders, deliveries to Cornwall</td><td class="n">12+</td></tr>
+        <tr><td>Notes for handover, longer notes field</td><td class="n">4</td></tr>
+        <tr><td>Status badges too small, alert sounds all the same</td><td class="n">4</td></tr>
+        <tr><td>Console signs out too often, slow password reset, slow Monday mornings</td><td class="n">6</td></tr>
+        <tr><td>Export history, sort by name, keyboard shortcuts, screen reader, training</td><td class="n">10</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</div></section>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m]));
+const wk=[["29 Jun",0,0,0,0,7],["6 Jul",0,0,0,0,8],["13 Jul",0,0,0,0,9],["20 Jul",0,0,0,0,5],["27 Jul",0,0,0,0,9],["3 Aug",0,0,0,0,8],["10 Aug",7,0,0,3,11],["17 Aug",3,8,0,7,9],["24 Aug",2,12,1,2,15],["31 Aug",1,8,1,2,13],["7 Sep",0,2,0,0,2]];
+const max=35,cls=["g","q","qm","f","o"];
+document.getElementById("vol").innerHTML=wk.map((w,i)=>{const tot=w.slice(1).reduce((a,b)=>a+b,0);const segs=w.slice(1).map((v,j)=>v?`<i class="${cls[j]}" style="height:${v/max*100}%" title="${v}"></i>`:"").join("");return `<div class="col">${segs}<span class="tot" style="bottom:calc(${tot/max*100}% + 4px)">${tot}</span>${i===6?`<div class="rel" style="left:28%"><span>4.2 ships 12 Aug</span></div>`:""}</div>`}).join("");
+document.getElementById("wks").innerHTML=wk.map(w=>`<span>${esc(w[0])}</span>`).join("");
+const resp=[
+ {n:"Farlight",base:12,pts:[["20 Aug",4],["22 Aug",2],["24 Aug",3],["30 Aug",2]],s:"Quiet 3 days by 17 Aug; 6 days by 3 Sep"},
+ {n:"The Undertow",base:12,pts:[["20 Aug",6],["22 Aug",5],["28 Aug",2],["7 Sep",1]],s:"First ping in 9 days on 5 Sep, then missed"},
+ {n:"Corporal Ashgrove",base:10,pts:[["23 Aug",6],["26 Aug",7],["30 Aug",7],["4 Sep",7]],s:"\"Creeping down since mid August\""},
+ {n:"Halfmoon",base:11,pts:[["23 Aug",8],["26 Aug",8],["29 Aug",7],["3 Sep",7],["7 Sep",8]],s:"\"Three weeks below normal now\""}
+];
+document.getElementById("mult").innerHTML=resp.map((r,i)=>`<div class="sm"><h3>${esc(r.n)}</h3><p>${esc(r.s)}</p><div class="fig"><svg id="sm${i}"></svg></div></div>`).join("");
+const draw=()=>resp.forEach((r,i)=>{const s=document.getElementById("sm"+i);const W=s.clientWidth,H=s.clientHeight;if(!W)return;const L=26,R=12,T=14,B=22,ym=13;const x=k=>L+(r.pts.length<2?0:k/(r.pts.length-1))*(W-L-R),y=v=>T+(1-v/ym)*(H-T-B);
+const line=r.pts.map((p,k)=>`${k?"L":"M"}${x(k)},${y(p[1])}`).join("");
+s.innerHTML=`<line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/><line x1="${L}" x2="${W-R}" y1="${y(r.base)}" y2="${y(r.base)}" stroke="var(--mute)" stroke-dasharray="4 4"/><text x="${L-4}" y="${y(r.base)+4}" text-anchor="end">${r.base}</text><text x="${L-4}" y="${y(0)+4}" text-anchor="end">0</text><path d="${line}" fill="none" stroke="var(--sup)" stroke-width="3"/>`+r.pts.map((p,k)=>`<circle cx="${x(k)}" cy="${y(p[1])}" r="4" fill="var(--sup)"/>${k===r.pts.length-1?`<text x="${x(k)}" y="${y(p[1])-9}" text-anchor="end">${p[1]}</text>`:""}`).join("")+`<text x="${L}" y="${H-4}">${esc(r.pts[0][0])}</text><text x="${W-R}" y="${H-4}" text-anchor="end">${esc(r.pts[r.pts.length-1][0])}</text>`});
+const ro=new ResizeObserver(draw);document.querySelectorAll(".sm .fig").forEach(f=>ro.observe(f));
+const by=[["Farlight",1,10],["The Undertow",1,10],["Corporal Ashgrove",0,5],["Halfmoon",1,5],["Sgt. Falkirk",2,0],["Ironvale",2,0],["Nightwell",2,0],["Cindermark",2,0],["The Drift",1,0],["Captain Vantage",1,0],["Stormwrack",1,0],["The Longcast",1,0]];
+document.getElementById("hb").innerHTML=by.map(b=>`<div class="hr"><span>${esc(b[0])}</span><div class="tr"><i class="g" style="width:${b[1]/12*100}%"></i><i class="q" style="width:${b[2]/12*100}%"></i></div><em>${b[1]+b[2]}</em></div>`).join("");
+const ins=[
+ ["A. Release-day break, then sustained growth","Zero 4.2-type tickets before 12 Aug, then 45 in four weeks. The first arrived the morning of the release.","\"he had his thumb on the screen this morning and it switched to someone else\" (12 Aug)","hi","High"],
+ ["B. Two complaints in sequence: vanish first, quiet second","Vanish tickets peak in release week (7) and fade; quiet tickets start 17 Aug and peak at 12 a week. Two tickets join them: quiet for days, then lost.","\"the first in nine days, and it was gone before he could answer\"","hi","High"],
+ ["C. Vanishing is widespread; quiet is concentrated","Pings vanish for 11 responders. Only 4 go quiet, and two of them collapse (about 12 a week down to 1–2). Something singles out a few.","\"starting to wonder if im still even in the system\"","md","Medium"],
+ ["D. Handlers are left to guess and nobody has replied","All 45 tickets are open. Handlers check their own settings, then ask Rook to check theirs, and ask again.","\"I would rather know than guess.\"","hi","High"],
+ ["E. 4.2 fixed some things","Duplicate pings and far-away-job complaints stop entirely. Saved filters draw thanks. Rolling everything back would undo real gains.","\"Having the console keep my filters has saved me a few minutes every shift.\"","md","Medium"]
+];
+document.getElementById("ins").innerHTML=ins.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td><q>${esc(r[2])}</q></td><td><span class="conf ${r[3]}">${esc(r[4])}</span></td></tr>`).join("");
+const play=[
+ ["This week","Reply to the 45 open tickets with what we know and when we'll know more. Start with Farlight and The Undertow","D","Low"],
+ ["This week","Pull ping counts for Farlight, The Undertow, Corporal Ashgrove and Halfmoon, and check what happened to their pings just before each went quiet","B, C","Low"],
+ ["This week","Ask Nadia to tag new tickets as \"gone before answer\" or \"quiet\" so the split is tracked","A, B","Low"],
+ ["30–60 days","If the data shows lost pings leading to silence, decide the fix: the answer window, how a miss counts, or both. Take it to Helen, including whether to undo part of 4.2","B, C","Medium"],
+ ["30–60 days","Warn handlers when saved filters reset, and make an active filter obvious","Filters","Low"],
+ ["Guardrail","Keep the parts of 4.2 that worked (duplicate fix, nearer jobs, saved filters) out of any rollback. Don't read polite tickets as minor ones","E, tensions","n/a"]
+];
+document.getElementById("play").innerHTML=play.map(r=>`<tr>${r.map((v,i)=>`<td>${i===0?`<b>${esc(v)}</b>`:esc(v)}</td>`).join("")}</tr>`).join("");
+}
+</script>
+</body>
+</html>

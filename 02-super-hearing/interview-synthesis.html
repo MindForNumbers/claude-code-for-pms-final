@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4.2 Interview Synthesis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a research read-out for one PM, dense and plain
+   IDEA a case file: verdict up top, then the evidence board that backs it
+   PICTURE an evidence matrix, four handlers by six signals, filled cells show who said what
+   COLOUR white panels, oxford blue band, magenta for the strongest signal; night #070f26
+   TYPE Red Hat Display 700 + Red Hat Text
+   LAYOUT title band with TL;DR and figures, matrix full width beneath; stacks on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0d1530,#e9edf7);--mute:light-dark(#4d5672,#a3acc6);--band:light-dark(#0b1f4b,#0b1f4b);--bandink:#ffffff;--acc:light-dark(#e0115f,#ff4d8d);--sup:light-dark(#3d63c9,#7d9bf0);--line:light-dark(#dde2ee,#1e2a4d);--panel:light-dark(#f4f6fb,#0d1838);--weak:light-dark(#b9c4e3,#33437a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px)}
+h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:14px}
+h3{font-size:18px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:70ch}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:var(--bandink)}
+.top .src{color:#c3cdea;font-size:14px;margin-top:10px}
+.lede{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);margin-top:26px;align-items:start}
+.tldr{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:18px 20px}
+.tldr h3{color:#fff}
+.tldr ul{margin:0;padding-left:20px}
+.tldr li{margin:6px 0}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fig1{border-top:2px solid rgba(255,255,255,.35);padding-top:10px}
+.fig1 b{display:block;font:700 clamp(30px,4vw,44px)/1 "Red Hat Display",sans-serif;white-space:nowrap}
+.fig1 span{font-size:14px;color:#d5dcf0}
+.fig1.hot b{color:#ff6b9d}
+.exec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+.scroll{overflow-x:auto}
+.mx{width:100%;border-collapse:collapse;min-width:760px}
+.mx th,.mx td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top;font-size:14px}
+.mx thead th{font-family:"Red Hat Display",sans-serif;font-size:14px;color:var(--mute);font-weight:500}
+.mx tbody th{font-weight:700;font-size:15px;white-space:nowrap}
+.mx tbody th small{display:block;font-weight:400;color:var(--mute)}
+.c{display:flex;gap:8px;align-items:flex-start}
+.dot{flex:none;width:14px;height:14px;border-radius:50%;margin-top:3px;border:2px solid var(--sup)}
+.s .dot{background:var(--acc);border-color:var(--acc)}
+.w .dot{background:var(--weak);border-color:var(--weak)}
+.n .dot{border-color:var(--line)}
+.n{color:var(--mute)}
+.mx tfoot td{font-weight:700;border-bottom:0}
+.key{display:flex;flex-wrap:wrap;gap:18px;font-size:14px;color:var(--mute);margin-top:12px}
+.key .c{align-items:center}.key .dot{margin:0}
+.bars{display:grid;gap:10px;margin-top:6px}
+.bar{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 4.5em;gap:12px;align-items:center;font-size:15px}
+.track{height:20px;background:var(--panel);border-radius:3px;overflow:hidden;display:flex}
+.track i{display:block;height:100%}
+.track .a{background:var(--acc)}.track .b{background:var(--weak)}
+.bar em{font-style:normal;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tl{position:relative;height:160px;margin:18px 0 6px;border-bottom:2px solid var(--ink)}
+.ev{position:absolute;bottom:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;font-size:13px;text-align:center;width:9.5em}
+.ev .stem{width:2px;background:var(--sup)}
+.ev.hot .stem{background:var(--acc)}
+.ev .lab{margin-bottom:4px;line-height:1.25}
+.rng{position:absolute;bottom:-12px;height:8px;border-radius:4px;background:var(--weak)}
+.ticks{position:relative;height:22px;margin-top:16px;font-size:13px;color:var(--mute)}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top;font-size:15px}
+.tbl th{font-size:14px;color:var(--mute);font-weight:500}
+.conf{display:inline-block;padding:2px 9px;border-radius:20px;font-size:13px;font-weight:700;white-space:nowrap}
+.hi{background:var(--acc);color:#fff}.md{background:var(--sup);color:#fff}.lo{background:var(--weak);color:var(--ink)}
+q{font-style:italic;color:var(--mute)}
+.alt{background:var(--panel)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,48px)}
+ul.clean{margin:0;padding-left:20px}ul.clean li{margin:6px 0}
+ol{margin:0;padding-left:22px}ol li{margin:8px 0}
+.note{font-size:14px;color:var(--mute)}
+@media(max-width:900px){.lede,.exec,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 3.5em}.bar .track{grid-column:1/-1;grid-row:2}.ev{width:7em;font-size:12px}table.tbl{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section class="band top"><div class="wrap">
+  <h1>Pings vanish before responders can answer, and some responders have gone quiet</h1>
+  <p class="src">Rook Dispatch, release 4.2: what four handler interviews say. Source: Sofia Marino's console-redesign interviews, 2–5 Sep 2026. Interviews only, no tickets or data. Working notes, for the PM.</p>
+  <div class="lede">
+    <div class="tldr">
+      <h3>TL;DR</h3>
+      <ul>
+        <li><b>The main complaint:</b> pings disappear while responders are already moving to answer, so they lose the job.</li>
+        <li><b>A second pattern:</b> some responders have gone almost silent while others in the same city are swamped. One responder, Vesper, has both.</li>
+        <li><b>Handlers can't see any of it.</b> They hear about it afterwards from their responder, and nothing on screen explains why.</li>
+        <li><b>It started in August,</b> and nobody describes it as seasonal. The interviews justify a test, not a conclusion.</li>
+      </ul>
+    </div>
+    <div class="figs">
+      <div class="fig1 hot"><b>3 of 4</b><span>handlers describe a ping vanishing mid-answer</span></div>
+      <div class="fig1"><b>2 of 4</b><span>describe responders going quiet for long stretches</span></div>
+      <div class="fig1"><b>4 of 4</b><span>say it's recent or new (2 clearly, 2 loosely)</span></div>
+      <div class="fig1"><b>0 of 4</b><span>call it seasonal, or were asked about 4.2</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Executive summary</h2>
+  <div class="exec">
+    <div>
+      <p>The four interviews were recorded for the console redesign, not about 4.2. All of the 4.2 evidence came up when handlers went off-topic, so it wasn't prompted, but it also wasn't followed up.</p>
+      <p><b>What they describe:</b> responders are losing callouts in the seconds it takes to reach the phone. One was coming down the stairs, one was halfway into his suit, one was pulling his boots on. Separately, some responders sit idle for days while others are overloaded. Aunt Dot sees both happen to Vesper and connects them herself.</p>
+    </div>
+    <div>
+      <p><b>What it means:</b> the answer window no longer fits how responders actually live, and work is no longer spread evenly. Handlers can't see the cause, and few of them report problems to Rook, so support tickets probably undercount it.</p>
+      <p><b>What to do next:</b> test it before deciding anything. Count the two complaint types in the tickets, and compare ping counts per responder before and after mid-August. If the evidence points to undoing part of 4.2, take that to Helen.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>Evidence board: who said what</h2>
+  <div class="scroll"><table class="mx" id="mx"></table></div>
+  <div class="key">
+    <span class="c s"><span class="dot"></span>Said it clearly</span>
+    <span class="c w"><span class="dot"></span>Said it weakly or second-hand</span>
+    <span class="c n"><span class="dot"></span>Not mentioned</span>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap cols">
+  <div>
+    <h2>Signal strength</h2>
+    <p class="note">Handlers out of 4 who raised each theme. Magenta = said clearly, pale = weak or second-hand.</p>
+    <div class="bars" id="bars"></div>
+  </div>
+  <div>
+    <h2>When handlers place it</h2>
+    <p class="note">Handlers' own timing cues, August to early September. The 12 Aug release date comes from the release notes, as a reference point only. The pale bar under the axis is Halloran's "sometime in August."</p>
+    <div class="tl" id="tl"></div>
+    <div class="ticks" id="ticks"></div>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>Four insights, ranked by evidence</h2>
+  <div class="scroll"><table class="tbl stack">
+    <thead><tr><th>Insight</th><th>Why it matters</th><th>Strongest quote</th><th>Confidence</th></tr></thead>
+    <tbody id="ins"></tbody>
+  </table></div>
+</div></section>
+
+<section class="band"><div class="wrap cols">
+  <div>
+    <h2>Tensions and hidden incentives</h2>
+    <ul class="clean">
+      <li><b>Handlers like the August release.</b> Ambrose praises the filter fix and doesn't connect it to his near-miss in the same weeks. Console changes are visible to handlers; ranking changes aren't.</li>
+      <li><b>Some handlers are fine with quiet weeks.</b> Dot likes having him "at the table." Kip says "hang in there." Handlers absorb the problem rather than report it.</li>
+      <li><b>Halloran downplays it.</b> "These things happen." His focus is Supply, so his story is probably understated.</li>
+      <li><b>Ambrose holds back.</b> "It isn't really my place to guess at why." Deference hides what he knows.</li>
+      <li><b>"Always lumpy" vs "different."</b> Kip says uneven workloads are normal, then says this time is different.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>What nobody mentioned</h2>
+    <ul class="clean">
+      <li>No responders were interviewed. Every account is second-hand.</li>
+      <li>No one was asked about 4.2 directly.</li>
+      <li>No one calls it seasonal. Priya's explanation gets no support here.</li>
+      <li>No one says their responder deliberately turned a ping down. Every lost ping is a slow answer.</li>
+      <li>No one knows how long the answer window is, or what a miss costs later.</li>
+      <li>Hardly anyone reports to Rook ("if reports still went anywhere").</li>
+      <li>We only heard one side: none of the four handlers obviously benefits from 4.2.</li>
+      <li>There are no numbers: no seconds, no counts, no exact dates.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>Action plan</h2>
+  <div class="scroll"><table class="tbl stack">
+    <thead><tr><th>When</th><th>Action</th><th>Tests or follows from</th><th>Effort</th></tr></thead>
+    <tbody id="play"></tbody>
+  </table></div>
+</div></section>
+
+<section class="band"><div class="wrap cols">
+  <div>
+    <h2>Questions for the next round</h2>
+    <ol>
+      <li>When a ping comes in, how many seconds does it take to get a thumb on the screen? Ask responders directly.</li>
+      <li>Do the quiet weeks come after a run of pings that got away?</li>
+      <li>When did you first notice this: before or after mid-August?</li>
+      <li>Did you or your responder tell Rook? If not, why not?</li>
+      <li>Is anyone busier since August, and are they happier for it?</li>
+    </ol>
+  </div>
+  <div>
+    <h2>Parked: not about 4.2</h2>
+    <div class="scroll"><table class="tbl">
+      <thead><tr><th>Ask</th><th>From</th></tr></thead>
+      <tbody>
+        <tr><td>Bigger text and status badges</td><td>Dot, Ambrose</td></tr>
+        <tr><td>Dark mode</td><td>Kip</td></tr>
+        <tr><td>A different alert sound for each responder</td><td>Kip</td></tr>
+        <tr><td>Warn when saved filters reset</td><td>Ambrose</td></tr>
+        <tr><td>Capability tag legend closer to hand</td><td>Ambrose</td></tr>
+        <tr><td>Supply: slow approvals, ignored priority flag, no reply to failure reports, catalog search</td><td>Halloran</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</div></section>
+
+<script>
+{
+const cols=["Ping vanished mid-answer","Long quiet spells","Overloaded responder","Handler found out late","Places it in August / lately","Calls it seasonal"];
+const rows=[
+ {h:"Aunt Dot",r:"Vesper",c:[["s","Gone by the time he's got a thumb on the screen"],["s","Stretches where the phone just sits there"],["n",""],["s","Relies on hearing a buzz through a ceiling"],["w","\"More than it used to\""],["n",""]]},
+ {h:"Mr. Ambrose",r:"Captain Vantage",c:[["s","Coat on, one boot on, gone"],["n",""],["n",""],["s","Heard from him, not the console"],["s","\"Two weeks ago\" (about 19 Aug), \"lately\""],["n",""]]},
+ {h:"Halloran",r:"Sgt. Bulwark",c:[["w","Second-hand, downplayed: boots not on"],["n",""],["n",""],["w","Bulwark mentioned it later"],["s","\"Sometime in August\""],["n",""]]},
+ {h:"Kip",r:"Meteor Mite, The Gale",c:[["n",""],["s","Mite: \"Nothing coming in\""],["s","Gale \"hasn't stopped\""],["s","Nothing on screen explains why"],["w","\"This felt different\""],["n",""]]}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m]));
+const cell=([k,t])=>`<td><div class="c ${k}"><span class="dot"></span><span>${k==="n"?"–":esc(t)}</span></div></td>`;
+const tally=cols.map((_,i)=>({s:rows.filter(r=>r.c[i][0]==="s").length,w:rows.filter(r=>r.c[i][0]==="w").length}));
+document.getElementById("mx").innerHTML=
+ `<thead><tr><th>Handler (responder)</th>${cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead>`+
+ `<tbody>${rows.map(r=>`<tr><th>${esc(r.h)}<small>${esc(r.r)}</small></th>${r.c.map(cell).join("")}</tr>`).join("")}</tbody>`+
+ `<tfoot><tr><td>Total of 4</td>${tally.map(t=>`<td>${t.s+t.w}${t.w?` (${t.w} weak)`:""}</td>`).join("")}</tr></tfoot>`;
+document.getElementById("bars").innerHTML=cols.map((c,i)=>{const t=tally[i];return `<div class="bar"><span>${esc(c)}</span><div class="track"><i class="a" style="width:${t.s*25}%"></i><i class="b" style="width:${t.w*25}%"></i></div><em>${t.s+t.w} of 4</em></div>`}).join("");
+const start=Date.UTC(2026,7,1),end=Date.UTC(2026,8,7),pos=d=>((Date.UTC(2026,d[0]-1,d[1])-start)/(end-start)*100);
+const evs=[{d:[8,12],t:"4.2 ships; Ambrose notices filter fix",h:72,hot:0},{d:[8,19],t:"Ambrose: boot half on, ping gone",h:12,hot:1},{d:[8,29],t:"Kip: Mite quiet, Gale nonstop",h:72,hot:1},{d:[9,4],t:"Interviews 2–5 Sep",h:12,hot:0}];
+document.getElementById("tl").innerHTML=`<div class="rng" style="left:0;width:${pos([8,31])}%" title="Halloran: sometime in August"></div>`+evs.map(e=>`<div class="ev${e.hot?" hot":""}" style="left:${pos(e.d)}%"><span class="lab">${esc(e.t)}</span><span class="stem" style="height:${e.h}px"></span></div>`).join("");
+document.getElementById("ticks").innerHTML=[[8,1,"1 Aug"],[8,15,"15 Aug"],[9,1,"1 Sep"]].map(t=>`<span style="left:${pos(t)}%">${t[2]}</span>`).join("");
+const ins=[
+ ["A. Pings vanish before a responder can physically answer","Responders are already moving to answer. The answer window doesn't fit real life.","\"by the time he's actually got a thumb on the screen — it's gone\" (Dot)","hi","High"],
+ ["B. Workload went to extremes: silent vs swamped","Same city, opposite experiences. Vesper has both symptoms, which hints they're linked.","\"all the way to one side or all the way to the other, no middle\" (Kip)","md","Medium"],
+ ["C. Handlers find out after the fact","The people who complain are guessing; there's no on-screen explanation.","\"I heard about it after the fact, from him, not from the console\" (Ambrose)","hi","High"],
+ ["D. Timing points to mid-to-late August","Lines up with 4.2. Nobody calls it seasonal.","\"Sometime in August\" (Halloran)","md","Medium"]
+];
+document.getElementById("ins").innerHTML=ins.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td><q>${esc(r[2])}</q></td><td><span class="conf ${r[3]}">${esc(r[4])}</span></td></tr>`).join("");
+const play=[
+ ["This week","Read the support tickets and count the two themes: \"gone before I could answer\" and \"phone never goes off\"","A, B; under-reporting","Low"],
+ ["This week","Pull ping counts per responder, before and after mid-August: Vesper, Meteor Mite, The Gale, Captain Vantage, Sgt. Bulwark","B, and the link to A","Low"],
+ ["This week","Ask Sofia to log these four stories as a 4.2 issue, not console feedback","Nobody was asked about 4.2","Low"],
+ ["30–60 days","Measure how long responders actually take to answer, compared with the window. If it points to undoing part of 4.2, take that to Helen","A","Medium"],
+ ["30–60 days","Alert the handler when a callout is live","C (Dot and Ambrose both asked)","Medium"],
+ ["30–60 days","Show handlers why one responder is quiet and another busy","B, C (Kip)","High"],
+ ["Guardrail","Don't accept \"seasonal\" without data; don't read silence as satisfaction; don't conclude from four people; don't solve a ranking problem with console polish","Gap audit, tensions","n/a"]
+];
+document.getElementById("play").innerHTML=play.map(r=>`<tr>${r.map((v,i)=>`<td>${i===0?`<b>${esc(v)}</b>`:esc(v)}</td>`).join("")}</tr>`).join("");
+}
+</script>
+</body>
+</html>
