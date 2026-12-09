@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4.2 Stress Test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a statistical audit for one PM, fifth in the set, plain English over real tests
+   IDEA a verdict sheet: four hypotheses stamped, then the evidence that decided each
+   PICTURE the four-miss line: every responder plotted by early misses against how much work they kept
+   COLOUR white panels, oxford blue band, magenta for collapse, blue for survivors; night #070f26
+   TYPE Red Hat Display 700 + Red Hat Text
+   LAYOUT title band with TL;DR and figures, verdict board, then the scatter beside its reading; stacks on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0d1530,#e9edf7);--mute:light-dark(#4d5672,#a3acc6);--band:#0b1f4b;--acc:light-dark(#e0115f,#ff4d8d);--sup:light-dark(#3d63c9,#7d9bf0);--ok:light-dark(#0f8a5f,#4fd1a1);--amb:light-dark(#b87500,#f5c04a);--line:light-dark(#dde2ee,#1e2a4d);--panel:light-dark(#f4f6fb,#0d1838);--weak:light-dark(#b9c4e3,#33437a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px)}
+h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:14px}
+h3{font-size:18px;margin-bottom:8px}
+p{margin:0 0 12px;max-width:72ch}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:#fff}
+.top .src{color:#c3cdea;font-size:14px;margin-top:10px}
+.lede{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);margin-top:26px;align-items:start}
+.tldr{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:18px 20px}
+.tldr ul{margin:0;padding-left:20px}.tldr li{margin:6px 0}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fig1{border-top:2px solid rgba(255,255,255,.35);padding-top:10px}
+.fig1 b{display:block;font:700 clamp(28px,3.6vw,42px)/1 "Red Hat Display",sans-serif;white-space:nowrap}
+.fig1 span{font-size:14px;color:#d5dcf0}
+.fig1.hot b{color:#ff6b9d}
+.verd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{background:var(--panel);border-radius:10px;padding:16px 18px;border-top:4px solid var(--line)}
+.card .st{display:inline-block;padding:2px 10px;border-radius:20px;font-size:13px;font-weight:700;color:#fff;margin-bottom:8px}
+.card.f{border-top-color:var(--mute)}.card.f .st{background:var(--mute)}
+.card.s{border-top-color:var(--acc)}.card.s .st{background:var(--acc)}
+.card.p{border-top-color:var(--amb)}.card.p .st{background:var(--amb);color:#1a1200}
+.card p{font-size:15px;margin:0}
+.card .k{font:700 22px/1.1 "Red Hat Display",sans-serif;margin:8px 0 6px}
+.split{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.fig{position:relative;min-height:380px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font:13px "Red Hat Text",sans-serif;fill:var(--ink)}
+.alt svg text{stroke:var(--panel)}
+.scroll{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top;font-size:15px}
+.tbl th{font-size:14px;color:var(--mute);font-weight:500}
+.tbl td.n,.tbl th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl tr.hl td{font-weight:700;color:var(--acc)}
+.db{display:grid;gap:7px;margin-top:8px}
+.dr{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 7.5em;gap:10px;align-items:center;font-size:14px}
+.dt{position:relative;height:22px}
+.dt:before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--line)}
+.dt .ln{position:absolute;top:calc(50% - 2px);height:4px;border-radius:2px;background:var(--acc)}
+.dt .a,.dt .b{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;transform:translate(-50%,-50%)}
+.dt .a{background:var(--bg);border:2px solid var(--mute)}.dt .b{background:var(--acc)}
+.dr.own .dt .b,.dr.own .dt .ln{background:var(--sup)}
+.dr em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.alt{background:var(--panel)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,48px)}
+ul.clean{margin:0;padding-left:20px}ul.clean li{margin:7px 0}
+ol{margin:0;padding-left:22px}ol li{margin:8px 0}
+.note{font-size:14px;color:var(--mute)}
+.bl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.bl div{border-left:4px solid var(--sup);padding:4px 0 4px 14px}
+.bl div:first-child{border-left-color:var(--acc)}.bl div:last-child{border-left-color:var(--amb)}
+.bl b{display:block;font-family:"Red Hat Display",sans-serif;font-size:17px;margin-bottom:4px}
+a{color:var(--sup)}
+@media(max-width:900px){.lede,.split,.cols,.bl{grid-template-columns:minmax(0,1fr)}.verd{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.verd{grid-template-columns:minmax(0,1fr)}.dr{grid-template-columns:minmax(0,1fr) 7em}.dr .dt{grid-column:1/-1;grid-row:2}.fig{min-height:320px}table.tbl{font-size:13px}}
+</style>
+</head>
+<body>
+
+<section class="band top"><div class="wrap">
+  <h1>The shorter answer window broke on 12 August, and four misses were enough to take a responder off the list</h1>
+  <p class="src">Rook Dispatch, release 4.2: a statistical stress test of the diagnosis. Python scripts over every row of rook-database pings (1,696) and callouts (1,319), 29 Jun to 6 Sep 2026. Plain English; no interviews, tickets or code. Working notes, for the PM.</p>
+  <div class="lede">
+    <div class="tldr">
+      <h3>TL;DR</h3>
+      <ul>
+        <li><b>Proven:</b> on 12 August the time to answer dropped from 90 to 60 seconds, and missed pings jumped about eightfold within a week. The log shows the new window directly.</li>
+        <li><b>Ruled out:</b> neither an August demand dip nor busy responders burning out explains the jump.</li>
+        <li><b>Strong but not proven:</b> every responder with 4 or more misses in the first five days collapsed, and every responder with 3 or fewer survived. Their own areas are now covered from across the city, and other areas go unanswered more often.</li>
+        <li><b>Next:</b> availability history and a record of the ranking for the four, from Wen.</li>
+      </ul>
+    </div>
+    <div class="figs">
+      <div class="fig1 hot"><b>14 vs 110</b><span>misses expected from lower demand alone, vs actual</span></div>
+      <div class="fig1 hot"><b>4 / 4</b><span>responders with 4+ early misses who collapsed</span></div>
+      <div class="fig1"><b>0 / 12</b><span>with 3 or fewer early misses who collapsed</span></div>
+      <div class="fig1"><b>32% → 47%</b><span>share of pings going to the busiest four</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Four hypotheses, four verdicts</h2>
+  <div class="verd">
+    <div class="card f"><span class="st">Falsified</span><h3>H1. Seasonal dip</h3><div class="k">14 vs 110 misses</div><p>Demand fell about 15% and started around 8 Aug. At the old miss rate that predicts about 14 misses after the release; there were 110. Busier days didn't have more misses.</p></div>
+    <div class="card s"><span class="st">Supported</span><h3>H2. Sudden change on 12 Aug</h3><div class="k">0 of 2,000</div><p>The best date for a change in miss rate is 12 Aug. No random reshuffle of the days came close. Turned-down rate held at about 20%, so responders ran out of time; they didn't refuse.</p></div>
+    <div class="card p"><span class="st">Supported, not proven</span><h3>H3. Penalty loop</h3><div class="k">1 in 2,500</div><p>Early misses almost perfectly predict who collapsed; odds of that by chance are about 1 in 2,500. Pre-release reliability barely predicts it. The ranking code would prove the mechanism.</p></div>
+    <div class="card f"><span class="st">Falsified</span><h3>H4. Fatigue in winners</h3><div class="k">+10 vs +15 points</div><p>Winners' miss rate rose from 2.6% to 12.9%; mid-volume responders rose more, from 1.1% to 16.1%. Busier weeks had slightly fewer misses.</p></div>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="wrap split">
+  <div>
+    <h2>The four-miss line</h2>
+    <p class="note">Each dot is a responder. Across: misses in the first five days (12–16 Aug). Up: pings a week from 24 Aug, as a multiple of before. Dots are nudged sideways so they don't overlap.</p>
+    <div class="fig"><svg id="sc" role="img" aria-label="Scatter of early misses against pings kept"></svg></div>
+  </div>
+  <div>
+    <h3>What it means</h3>
+    <p>This wasn't a gradual slide. A few unlucky days in the first week of a shorter window decided who stayed on the list. The four who crossed the line had been reliable: their misses before the release were no higher than anyone else's.</p>
+    <h3>How fast it happened</h3>
+    <p>Each of the four hit their fourth miss between 14 and 16 August. Within one to three days, the gap between their pings stretched from about half a day to one to three days. From 24 August they got 1 to 3 pings each in two weeks.</p>
+    <h3>Not asked as a backup either</h3>
+    <p>A callout reaches a third responder only 1–6% of the time. Since 17 August, 20 of the four's 25 pings were as first choice. Moved down the list means effectively never asked.</p>
+    <h3>Why it changes what we do</h3>
+    <p>Fixing the window alone won't bring these four back. Their standing has to be restored, and standing needs a way to recover.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap cols">
+  <div>
+    <h2>Their areas are now covered from across the city</h2>
+    <p class="note">Each of the four did 100% of the jobs in their home area before 4.2 (Meteor Mite 43% of Eastgate). Who took those jobs from 24 Aug.</p>
+    <div class="scroll"><table class="tbl">
+      <thead><tr><th>Area</th><th>Before</th><th>From 24 Aug</th></tr></thead>
+      <tbody>
+        <tr><td>Old Town</td><td>Vesper (70)</td><td>Captain Vantage 11, Nightwell 10</td></tr>
+        <tr><td>Harborside</td><td>The Undertow (58)</td><td>Stormwrack 11, Ironvale 7</td></tr>
+        <tr><td>Uptown</td><td>Farlight (55)</td><td>Sgt. Falkirk 10, Cindermark 6</td></tr>
+        <tr><td>Eastgate</td><td>The Gale 64, Meteor Mite 48</td><td>The Gale 30</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div>
+    <h2>And the areas they left go unanswered more</h2>
+    <p class="note">Share of callouts nobody took, before → after 12 Aug. Magenta = the stand-ins' home areas.</p>
+    <div class="db" id="db"></div>
+    <p class="note" style="margin-top:10px">A pattern in the data, not proven cause and effect. It fits responders being busy elsewhere when callouts arrive in their own area.</p>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="wrap cols">
+  <div>
+    <h2>Audit first: data problems</h2>
+    <ul class="clean">
+      <li><b>Clean data.</b> No gaps, duplicates or broken callout records. Tidy enough that we should confirm it matches the live system.</li>
+      <li><b>The window is visible in the log.</b> The next ping after a miss came 91–93 seconds later before 12 Aug, and 61–63 seconds after.</li>
+      <li><b>The "recovery" is misleading.</b> The four fell from about 48 pings a week to 2, so their misses drop out of the numbers. The other 12 are back to 76% taken, but still miss about 11% vs 2%. The headline improved through fewer refusals, not on-time answers.</li>
+      <li><b>Only 16 responders.</b> Comparisons between them are directional. The four's late-period counts (2–6 pings each) are too small for reliable percentages.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Recovery, with and without the four</h2>
+    <div class="scroll"><table class="tbl">
+      <thead><tr><th>Week from</th><th class="n">All taken</th><th class="n">Other 12 taken</th><th class="n">Other 12 missed</th><th class="n">Four's pings</th></tr></thead>
+      <tbody>
+        <tr><td>Before 12 Aug</td><td class="n">77%</td><td class="n">77%</td><td class="n">2%</td><td class="n">~48 / wk</td></tr>
+        <tr class="hl"><td>12 Aug</td><td class="n">54%</td><td class="n">60%</td><td class="n">16%</td><td class="n">36</td></tr>
+        <tr><td>19 Aug</td><td class="n">62%</td><td class="n">66%</td><td class="n">19%</td><td class="n">12</td></tr>
+        <tr><td>26 Aug</td><td class="n">68%</td><td class="n">71%</td><td class="n">10%</td><td class="n">6</td></tr>
+        <tr><td>2 Sep</td><td class="n">75%</td><td class="n">76%</td><td class="n">11%</td><td class="n">2</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Weeks run Wednesday to Tuesday from the release. The last week is five days.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap cols">
+  <div>
+    <h2>The strongest objection</h2>
+    <p><b>"Maybe those four were simply away in mid-August.</b> They missed because they weren't around, then marked themselves unavailable, so of course they got fewer pings."</p>
+    <p><b>What closes it:</b> availability history for Vesper, Farlight, The Undertow and Meteor Mite from 12 Aug to 6 Sep, and a record of the ranking showing where they stood on callouts in their own areas. If they were available and ranked low, the objection fails.</p>
+  </div>
+  <div>
+    <h2>What stops us claiming certainty</h2>
+    <ul class="clean">
+      <li>Answer times for taken pings. The log records outcomes, not seconds.</li>
+      <li>Availability history over time.</li>
+      <li>A record of the ranking: who was eligible on each callout, and in what order.</li>
+      <li>Last August, to compare seasonality year on year.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>Bottom line</h2>
+  <div class="bl">
+    <div><b>Proven</b>On 12 August the time to answer dropped from 90 to 60 seconds and missed pings jumped about eightfold within a week. Neither seasonal demand nor fatigue explains it.</div>
+    <div><b>Strong, not yet proven</b>A few early misses pushed four reliable responders almost off the list. Their areas are covered from across the city, and other areas go unanswered more often.</div>
+    <div><b>Check next with engineering</b>Ask Wen for availability history and the ranking record for the four since 12 August. Available but ranked out confirms the mechanism.</div>
+  </div>
+  <p class="note" style="margin-top:22px">Related: <a href="https://claude.ai/artifact/8dzVBMUB8muopEnsXg9Dfo">4.2 Ping Synthesis</a> · <a href="https://claude.ai/artifact/6bw9V6sN3QRWeDhRgt7Vx9">Both Piles Reference</a> · <a href="https://claude.ai/artifact/M6gDVuZV6TV2oehuL7tPfS">Ticket Synthesis</a> · <a href="https://claude.ai/artifact/YYfn5gdFXvRRymBeJarxRA">Interview Synthesis</a></p>
+</div></section>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m]));
+const pts=[["Farlight",4,0.04,1],["The Undertow",5,0.08,1],["Vesper",4,0.11,1],["Meteor Mite",4,0.13,1],["Corporal Ashgrove",1,0.70],["Halfmoon",2,0.73],["Sgt. Bulwark",2,1.21],["The Longcast",1,1.26],["The Drift",2,1.29],["Cindermark",1,1.32],["Nightwell",2,1.36],["Ironvale",1,1.42],["Stormwrack",3,1.42],["Captain Vantage",1,1.45],["Sgt. Falkirk",2,1.55],["The Gale",2,1.57]];
+const s=document.getElementById("sc");
+const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const L=44,R=18,T=18,B=40;
+const x=v=>L+(v-0.5)/5*(W-L-R),y=v=>T+(1-v/1.8)*(H-T-B);
+const seen={};let o=`<rect x="${x(3.5)}" y="${T}" width="${x(5.5)-x(3.5)}" height="${H-T-B}" fill="var(--acc)" opacity=".08"/>`;
+o+=`<line x1="${x(3.5)}" x2="${x(3.5)}" y1="${T}" y2="${H-B}" stroke="var(--acc)" stroke-dasharray="5 4"/>`;
+o+=`<line x1="${L}" x2="${W-R}" y1="${y(1)}" y2="${y(1)}" stroke="var(--mute)" stroke-dasharray="3 4"/><text x="${W-R}" y="${y(1)-6}" text-anchor="end">same as before</text>`;
+[0,0.5,1,1.5].forEach(v=>{o+=`<text x="${L-8}" y="${y(v)+4}" text-anchor="end">${v}×</text>`});
+[1,2,3,4,5].forEach(v=>{o+=`<text x="${x(v)}" y="${H-B+20}" text-anchor="middle">${v}</text>`});
+o+=`<text x="${(L+W-R)/2}" y="${H-4}" text-anchor="middle">misses, 12–16 Aug</text>`;
+o+=`<line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/>`;
+pts.forEach(p=>{const k=p[1];seen[k]=(seen[k]||0)+1;const n=seen[k];const j=(n%2?1:-1)*Math.ceil((n-1)/2)*Math.min(9,(W-L-R)/90);const cx=x(k)+j,cy=y(p[2]);
+o+=`<circle cx="${cx}" cy="${cy}" r="${p[3]?7:6}" fill="${p[3]?"var(--acc)":"var(--sup)"}" opacity="${p[3]?1:.85}"><title>${esc(p[0])}: ${k} early misses, ${p[2]}×</title></circle>`});
+o+=`<text x="${x(4.5)}" y="${y(0.13)-22}" text-anchor="middle" font-weight="700" fill="var(--acc)">Vesper, Farlight,</text><text x="${x(4.5)}" y="${y(0.13)-6}" text-anchor="middle" font-weight="700" fill="var(--acc)">The Undertow, Meteor Mite</text>`;
+o+=`<text x="${x(3.6)}" y="${T+14}">4+: collapsed</text><text x="${x(0.6)}" y="${T+14}">3 or fewer: kept going</text>`;
+s.innerHTML=o};
+const ro=new ResizeObserver(draw);ro.observe(s);
+const ar=[["Riverside",4.9,26.1,1],["Southport",4.4,22.5,1],["Kingsbridge",7.4,21.4,1],["Eastgate",5.1,10.5,0],["Old Town",2.8,5.3,0],["Harborside",7.9,6.2,0],["Uptown",6.8,3.2,0]];
+const X=v=>v/30*100;
+document.getElementById("db").innerHTML=ar.map(a=>`<div class="dr${a[3]?"":" own"}"><span>${a[3]?`<b>${esc(a[0])}</b>`:esc(a[0])}</span><div class="dt"><i class="ln" style="left:${X(Math.min(a[1],a[2]))}%;width:${Math.abs(X(a[2]-a[1]))}%"></i><i class="a" style="left:${X(a[1])}%"></i><i class="b" style="left:${X(a[2])}%"></i></div><em>${a[1].toFixed(1)}% → ${a[2].toFixed(1)}%</em></div>`).join("");
+}
+</script>
+</body>
+</html>

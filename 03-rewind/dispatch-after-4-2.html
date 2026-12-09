@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dispatch after 4.2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: the one-page brief that sits on top of the five research pages
+   IDEA an incident review: what happened, the chain that caused it, how sure we are, what to decide
+   PICTURE the failure chain drawn as one route of stations, each stamped with the sources that back it
+   COLOUR white panels, oxford blue band, magenta for the break, blue for evidence; night #070f26
+   TYPE Red Hat Display 700 + Red Hat Text
+   LAYOUT title band with answer, TL;DR and figures; chain full width; evidence grid; decisions; stacks on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0d1530,#e9edf7);--mute:light-dark(#4d5672,#a3acc6);--band:#0b1f4b;--acc:light-dark(#e0115f,#ff4d8d);--sup:light-dark(#3d63c9,#7d9bf0);--ok:light-dark(#0f8a5f,#4fd1a1);--amb:light-dark(#b87500,#f5c04a);--line:light-dark(#dde2ee,#1e2a4d);--panel:light-dark(#f4f6fb,#0d1838)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px)}
+h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:14px}
+h3{font-size:17px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:72ch}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:#fff}
+.ans{font-size:clamp(17px,1.8vw,20px);color:#dfe5f5;margin-top:14px;max-width:80ch}
+.lede{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);margin-top:26px;align-items:start}
+.tldr{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:18px 20px}
+.tldr ul{margin:0;padding-left:20px}.tldr li{margin:6px 0}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fig1{border-top:2px solid rgba(255,255,255,.35);padding-top:10px}
+.fig1 b{display:block;font:700 clamp(28px,3.6vw,42px)/1 "Red Hat Display",sans-serif;white-space:nowrap}
+.fig1 span{font-size:14px;color:#d5dcf0}
+.fig1.hot b{color:#ff6b9d}
+.chain{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:10px;position:relative}
+.stn{position:relative;padding:44px 14px 0 0}
+.stn:before{content:"";position:absolute;top:15px;left:0;right:0;height:6px;background:var(--sup)}
+.stn.brk:before{background:var(--acc)}
+.stn:first-child:before{left:14px;border-radius:3px 0 0 3px}.stn:last-child:before{right:14px;border-radius:0 3px 3px 0}
+.stn i{position:absolute;top:6px;left:0;width:24px;height:24px;border-radius:50%;background:var(--bg);border:5px solid var(--sup)}
+.stn.brk i{border-color:var(--acc)}
+.stn p{font-size:15px;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font-size:12px;font-weight:700;padding:1px 8px;border-radius:20px;background:var(--panel);color:var(--ink);border:1px solid var(--line);white-space:nowrap}
+.side{margin-top:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.side div{background:var(--panel);border-radius:8px;padding:12px 16px;font-size:15px}
+.scroll{overflow-x:auto}
+.grid{width:100%;border-collapse:collapse;min-width:720px}
+.grid th,.grid td{border-bottom:1px solid var(--line);padding:9px 8px;font-size:14px;text-align:center;vertical-align:middle}
+.grid th:first-child,.grid td:first-child{text-align:left;font-size:15px}
+.grid thead th{color:var(--mute);font-weight:500}
+.y{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--sup)}
+.h{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--sup)}
+.x{color:var(--mute)}
+.lvl{font-size:13px;font-weight:700;padding:2px 9px;border-radius:20px;color:#fff;white-space:nowrap}
+.pv{background:var(--acc)}.st{background:var(--sup)}.op{background:var(--amb);color:#1a1200}
+.mini{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;align-items:end;height:130px;border-bottom:2px solid var(--ink);margin-top:10px}
+.mini i{display:block;background:var(--sup);border-radius:2px 2px 0 0;position:relative}
+.mini i.m{background:var(--acc)}
+.mini i span{position:absolute;bottom:100%;left:0;right:0;text-align:center;font-size:12px;font-style:normal;padding-bottom:2px}
+.mlab{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:4px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,48px)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,32px)}
+.alt{background:var(--panel)}
+ul.clean{margin:0;padding-left:20px}ul.clean li{margin:6px 0}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top;font-size:15px}
+.tbl th{font-size:14px;color:var(--mute);font-weight:500}
+.note{font-size:14px;color:var(--mute)}
+a{color:var(--sup)}
+@media(max-width:900px){.lede,.cols,.three,.side{grid-template-columns:minmax(0,1fr)}.chain{grid-template-columns:minmax(0,1fr)}.stn{padding:0 0 18px 40px}.stn:before{top:0;bottom:0;left:9px;right:auto;width:6px;height:auto}.stn:first-child:before{top:12px;left:9px}.stn:last-child:before{bottom:auto;height:14px;right:auto}.stn i{top:0}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section class="band top"><div class="wrap">
+  <h1>Dispatch after 4.2: a shorter answer window set off a penalty loop that pushed four reliable responders off the list</h1>
+  <p class="ans">The ranking change was the right ask. What broke is how it combined with a 60-second window and a scoring rule that treats a miss as a no and never forgives it. Not seasonal, not fatigue.</p>
+  <div class="lede">
+    <div class="tldr">
+      <h3>TL;DR</h3>
+      <ul>
+        <li><b>What happened:</b> from 12 Aug, missed pings jumped from about 4 a week to 38 while turned-down pings stayed flat. The share taken fell from 77% to 54%.</li>
+        <li><b>Why:</b> the code counts a miss as a no (−0.12), a yes earns back less (+0.08), and scores never recover on their own. Four responders missed early and dropped out of reach.</li>
+        <li><b>Who it hurt:</b> Vesper, Farlight, The Undertow and Meteor Mite lost about 90% of their pings. Their areas are now covered from across the city, and other areas go unanswered more.</li>
+        <li><b>What's hidden:</b> the headline is "recovering" to 73% because those four are no longer asked. 45 support tickets about it are unanswered.</li>
+      </ul>
+    </div>
+    <div class="figs">
+      <div class="fig1 hot"><b>4 → 38</b><span>missed pings a week</span></div>
+      <div class="fig1 hot"><b>~12 → ~1</b><span>pings a week for the four</span></div>
+      <div class="fig1"><b>5.5% → 11.1%</b><span>callouts nobody took</span></div>
+      <div class="fig1"><b>0 of 45</b><span>4.2 tickets answered</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>The chain, and the sources behind each step</h2>
+  <div class="chain">
+    <div class="stn"><i></i><h3>4.2 ships, 12 Aug</h3><p>Proximity weight 0.45 → 0.60. Answer window 90 → 60 seconds. Shipped together.</p><div class="chips"><span class="chip">Release notes</span><span class="chip">Code</span><span class="chip">Ping log</span></div></div>
+    <div class="stn brk"><i></i><h3>Pings vanish mid-answer</h3><p>Misses go from about 1 a day to 7–12 within two days. Responders on the stairs, mid-suit, boots half on.</p><div class="chips"><span class="chip">Pings</span><span class="chip">Interviews</span><span class="chip">Tickets</span></div></div>
+    <div class="stn brk"><i></i><h3>A miss counts as a no</h3><p>−0.12 per miss, +0.08 per yes, no recovery over time. Same rule for refusals and missed pings.</p><div class="chips"><span class="chip">Code</span><span class="chip">Marcus, 14 Aug</span></div></div>
+    <div class="stn brk"><i></i><h3>Four misses, off the list</h3><p>Every responder with 4+ misses in 5 days collapsed; all with 3 or fewer survived. Callouts rarely reach a third responder.</p><div class="chips"><span class="chip">Pings</span><span class="chip">Stats</span></div></div>
+    <div class="stn brk"><i></i><h3>Quiet, and coverage shifts</h3><p>Phones go silent. Stand-ins travel across the city; their own areas go unanswered more.</p><div class="chips"><span class="chip">Tickets</span><span class="chip">Interviews</span><span class="chip">Pings</span></div></div>
+  </div>
+  <div class="side">
+    <div><b>Seasonal? A little.</b> Callouts fell about 15% from around 8 Aug. At the old miss rate that predicts about 14 misses after the release; there were 110.</div>
+    <div><b>Made worse for Vesper:</b> the system estimates Vesper is 38 minutes from most jobs; the real trip is about 6. With proximity weighted up, that hurts. The Gale and Sgt. Falkirk have the same error and still gained, so it doesn't explain the other three.</div>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="wrap cols">
+  <div>
+    <h2>Missed pings a week</h2>
+    <div class="mini" id="mini"></div>
+    <div class="mlab"><span>29 Jun</span><span>4.2 ships</span><span>31 Aug</span></div>
+    <p class="note" style="margin-top:10px">Ping log. Turned-down pings stayed at about 34 a week throughout.</p>
+  </div>
+  <div>
+    <h2>Winners and losers, pings a week</h2>
+    <div class="scroll"><table class="tbl">
+      <thead><tr><th>Responder</th><th>Before</th><th>From 24 Aug</th></tr></thead>
+      <tbody>
+        <tr><td><b>Vesper</b></td><td>13.7</td><td><b>1.5</b></td></tr>
+        <tr><td><b>Farlight</b></td><td>11.9</td><td><b>0.5</b></td></tr>
+        <tr><td><b>The Undertow</b></td><td>11.9</td><td><b>1.0</b></td></tr>
+        <tr><td><b>Meteor Mite</b></td><td>11.1</td><td><b>1.5</b></td></tr>
+        <tr><td>The Gale</td><td>13.0</td><td>20.5</td></tr>
+        <tr><td>Nightwell</td><td>15.1</td><td>20.5</td></tr>
+        <tr><td>Stormwrack</td><td>13.0</td><td>18.5</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>How sure we are, by source</h2>
+  <div class="scroll"><table class="grid">
+    <thead><tr><th>Claim</th><th>Interviews</th><th>Tickets</th><th>Pings</th><th>Code</th><th>Wiki</th><th>Status</th></tr></thead>
+    <tbody id="grid"></tbody>
+  </table></div>
+  <p class="note">Filled = direct evidence. Ring = partial or indirect. Dash = silent.</p>
+</div></section>
+
+<section class="band alt"><div class="wrap three">
+  <div>
+    <h2>What 4.2 got right</h2>
+    <ul class="clean">
+      <li>Complaints about pings for far-away jobs stopped (6 before, 0 after).</li>
+      <li>Duplicate-ping complaints stopped (3 before, 0 after).</li>
+      <li>Saved filters drew thank-yous. They do reset silently, though, and two handlers read the wrong list because of it.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Still open</h2>
+    <ul class="clean">
+      <li>Were the four available while not being pinged? This is the strongest objection to the diagnosis.</li>
+      <li>How many seconds do responders actually take to answer?</li>
+      <li>Was August 2025 also soft?</li>
+      <li>Availability Confidence was committed to 4.2 and didn't ship. Is it still a Q3 commitment?</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Decisions and owners</h2>
+    <ul class="clean">
+      <li><b>Wen:</b> confirm the loop with availability history and a ranking record for the four.</li>
+      <li><b>Nadia:</b> reply to the 45 open tickets; Farlight and The Undertow first.</li>
+      <li><b>Ravi:</b> August 2025 numbers; report misses and per-responder pings beside the taken share.</li>
+      <li><b>Helen:</b> choose the fix: longer window, a miss not counted as a no, scores that recover, restoring the four, or undoing part of 4.2. Keep what 4.2 fixed.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Sources and detailed pages</h2>
+  <div class="scroll"><table class="tbl stack">
+    <thead><tr><th>Source</th><th>What it contributed</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>Handler interviews (4, 2–5 Sep)</td><td>How it feels; the only view of overload (The Gale)</td><td><a href="https://claude.ai/artifact/YYfn5gdFXvRRymBeJarxRA">Interview Synthesis</a></td></tr>
+      <tr><td>Support tickets (155)</td><td>Scale, dates, the two complaints in order, 45 unanswered</td><td><a href="https://claude.ai/artifact/M6gDVuZV6TV2oehuL7tPfS">Ticket Synthesis</a></td></tr>
+      <tr><td>Interviews + tickets</td><td>Each source's blind spots; responders missing from tickets</td><td><a href="https://claude.ai/artifact/6bw9V6sN3QRWeDhRgt7Vx9">Both Piles Reference</a></td></tr>
+      <tr><td>Ping and callout logs</td><td>Misses, not refusals; who lost and who gained</td><td><a href="https://claude.ai/artifact/8dzVBMUB8muopEnsXg9Dfo">Ping Synthesis</a></td></tr>
+      <tr><td>Statistical tests (Python)</td><td>Verdicts on seasonality, the 12 Aug break, the loop, fatigue</td><td><a href="https://claude.ai/artifact/SXgDbJFtYBxpVkHhZj3cxG">Stress Test</a></td></tr>
+      <tr><td>Routing code</td><td>Weights, the 60-second window, a miss counted as a no, no recovery</td><td>00-rook/code/dispatch-routing</td></tr>
+      <tr><td>Wiki and handoff</td><td>Release notes, roadmap, Priya's "seasonal" view, Marcus's 14 Aug question</td><td>rook-wiki; handoff-from-priya.docx</td></tr>
+      <tr><td>Travel times</td><td>Vesper's estimate (38 min) far off the real trip (6 min)</td><td>rook-database, travel_times</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m]));
+const m=[3,4,6,5,4,2,38,28,24,21],mx=40;
+document.getElementById("mini").innerHTML=m.map((v,i)=>`<i class="${i>=6?"m":""}" style="height:${v/mx*100}%"><span>${v}</span></i>`).join("");
+const Y='<span class="y"></span>',H='<span class="h"></span>',X='<span class="x">–</span>';
+const rows=[
+ ["Pings vanish before responders can answer",Y,Y,Y,Y,H,"pv","Proven"],
+ ["It started on 12 Aug, not gradually",H,Y,Y,X,Y,"pv","Proven"],
+ ["Misses rose; refusals didn't",X,H,Y,X,X,"pv","Proven"],
+ ["A miss is penalised like a no, with no recovery",X,X,H,Y,H,"pv","Proven in code"],
+ ["Early misses pushed four responders off the list",H,Y,Y,Y,X,"st","Strong"],
+ ["Coverage shifted across the city",X,X,Y,X,X,"st","Strong"],
+ ["Seasonal demand explains it",X,X,H,X,H,"op","Ruled out"],
+ ["Busy responders are burning out",H,X,H,X,X,"op","Ruled out"]
+];
+document.getElementById("grid").innerHTML=rows.map(r=>`<tr><td>${esc(r[0])}</td>${r.slice(1,6).map(c=>`<td>${c}</td>`).join("")}<td><span class="lvl ${r[6]}">${esc(r[7])}</span></td></tr>`).join("");
+}
+</script>
+</body>
+</html>

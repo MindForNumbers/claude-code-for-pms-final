@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4.2 Ping Synthesis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a research read-out for one PM, fourth in the set, now with system data
+   IDEA a dispatch log audit: verdict on top, then the record that proves it
+   PICTURE weekly pings stacked by outcome, missed in magenta jumping out of release week
+   COLOUR white panels, oxford blue band, magenta "missed", blue "taken", pale "turned down"; night #070f26
+   TYPE Red Hat Display 700 + Red Hat Text
+   LAYOUT title band with TL;DR and figures, weekly chart full width; dumbbells and daily chart below; stacks on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0d1530,#e9edf7);--mute:light-dark(#4d5672,#a3acc6);--band:#0b1f4b;--acc:light-dark(#e0115f,#ff4d8d);--sup:light-dark(#3d63c9,#7d9bf0);--td:light-dark(#b9c4e3,#33437a);--amb:light-dark(#d98e00,#f5c04a);--line:light-dark(#dde2ee,#1e2a4d);--panel:light-dark(#f4f6fb,#0d1838)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px)}
+h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:14px}
+h3{font-size:18px;margin-bottom:8px}
+p{margin:0 0 12px;max-width:72ch}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:#fff}
+.top .src{color:#c3cdea;font-size:14px;margin-top:10px}
+.lede{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);margin-top:26px;align-items:start}
+.tldr{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:18px 20px}
+.tldr ul{margin:0;padding-left:20px}.tldr li{margin:6px 0}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fig1{border-top:2px solid rgba(255,255,255,.35);padding-top:10px}
+.fig1 b{display:block;font:700 clamp(28px,3.6vw,42px)/1 "Red Hat Display",sans-serif;white-space:nowrap}
+.fig1 span{font-size:14px;color:#d5dcf0}
+.fig1.hot b{color:#ff6b9d}
+.exec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+.scroll{overflow-x:auto}
+.vol{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;align-items:end;height:300px;border-bottom:2px solid var(--ink);margin-top:34px}
+.col{display:flex;flex-direction:column-reverse;height:100%;position:relative}
+.col i{display:block;width:100%}
+.col .pct{position:absolute;left:0;right:0;text-align:center;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.col.hot .pct{color:var(--acc)}
+.wks{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;font-size:13px;color:var(--mute);text-align:center;margin-top:6px}
+.m{background:var(--acc)}.t{background:var(--sup)}.d{background:var(--td)}
+.key{display:flex;flex-wrap:wrap;gap:18px;font-size:14px;color:var(--mute);margin-top:14px}
+.key span{display:flex;gap:6px;align-items:center}.key i{width:14px;height:14px;border-radius:3px;display:inline-block}
+.db{display:grid;gap:6px;margin-top:8px}
+.dr{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-size:14px}
+.dt{position:relative;height:22px}
+.dt:before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--line)}
+.dt .ln{position:absolute;top:calc(50% - 2px);height:4px;border-radius:2px}
+.dt .a,.dt .b{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;transform:translate(-50%,-50%)}
+.dt .a{background:var(--panel);border:2px solid var(--mute)}
+.dt .b{border:2px solid var(--bg)}
+.dr em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dr.down b{color:var(--acc)}
+.daily{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px;align-items:end;height:160px;border-bottom:2px solid var(--ink);margin-top:20px;position:relative}
+.daily i{display:block;background:var(--acc);border-radius:2px 2px 0 0}
+.daily i.pre{background:var(--td)}
+.dlab{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top;font-size:15px}
+.tbl th{font-size:14px;color:var(--mute);font-weight:500}
+.tbl td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl tr.hl td{font-weight:700}
+.conf{display:inline-block;padding:2px 9px;border-radius:20px;font-size:13px;font-weight:700;white-space:nowrap}
+.hi{background:var(--acc);color:#fff}.md{background:var(--sup);color:#fff}
+.alt{background:var(--panel)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,48px)}
+ul.clean{margin:0;padding-left:20px}ul.clean li{margin:6px 0}
+ol{margin:0;padding-left:22px}ol li{margin:8px 0}
+.note{font-size:14px;color:var(--mute)}
+a{color:var(--sup)}
+@media(max-width:900px){.lede,.exec,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.vol{height:220px;gap:3px}.wks{gap:3px;font-size:11px}.col .pct{font-size:11px}.dr{grid-template-columns:minmax(0,1fr) 6em}.dr .dt{grid-column:1/-1;grid-row:2}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute);font-weight:400}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section class="band top"><div class="wrap">
+  <h1>After 12 August, responders stopped answering in time, not saying no, and four of them nearly vanished from the list</h1>
+  <p class="src">Rook Dispatch, release 4.2: what the system's own ping log says. Source: rook-database, pings (1,696 rows) and callouts (1,319 rows), 29 Jun to 6 Sep 2026. No interviews, tickets or code used. Working notes, for the PM.</p>
+  <div class="lede">
+    <div class="tldr">
+      <h3>TL;DR</h3>
+      <ul>
+        <li><b>The drop is sudden.</b> The share of pings taken held at 75–78% for six weeks, then fell to 54% in release week. By early September it was back to 73%, still below normal.</li>
+        <li><b>It's all misses.</b> "Turned down" stayed at about 34 a week. "Missed" (no answer in time) jumped from about 4 a week to 38.</li>
+        <li><b>Four responders collapsed.</b> Vesper, Farlight, The Undertow and Meteor Mite missed about half their pings in the first five days, then went from 11–14 pings a week to 3–5. In the last two weeks they got 1 to 3 pings each.</li>
+        <li><b>Others gained.</b> The Gale, Nightwell, Stormwrack and Captain Vantage each got about 4–6 more pings a week. Unfilled callouts doubled, from 5.5% to 11.1%.</li>
+      </ul>
+    </div>
+    <div class="figs">
+      <div class="fig1 hot"><b>77% → 54%</b><span>pings taken, week before vs release week</span></div>
+      <div class="fig1 hot"><b>4 → 38</b><span>missed pings a week</span></div>
+      <div class="fig1"><b>5.5% → 11.1%</b><span>callouts nobody took</span></div>
+      <div class="fig1"><b>−70%</b><span>pings for the four collapsed responders</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Weekly pings by outcome: the misses arrive in release week</h2>
+  <div class="scroll"><div style="min-width:540px">
+    <div class="vol" id="vol"></div>
+    <div class="wks" id="wks"></div>
+  </div></div>
+  <div class="key"><span><i class="t"></i>Taken</span><span><i class="d"></i>Turned down</span><span><i class="m"></i>Missed (no answer in time)</span><span>Figure above each bar: share taken</span></div>
+  <p class="note">Weeks start Monday. The 10 Aug week includes 10–11 Aug, before the release. The last week runs 31 Aug to 6 Sep.</p>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>Executive summary</h2>
+  <div class="exec">
+    <div>
+      <p><b>What changed:</b> for six weeks the log is flat. About 172 pings a week, 77% taken, about 35 turned down and 4 missed. In release week, missed pings rose almost tenfold, to 38, while turned-down pings stayed about the same. Responders didn't start refusing work. They started running out of time.</p>
+      <p><b>Who it hit:</b> everyone missed more pings (110 after vs 25 before), but four responders were hit first and hardest. Vesper, Farlight, The Undertow and Meteor Mite each missed 4 or 5 of their first 7–9 pings after the release. From then on, they were rarely pinged at all. Their pings moved to The Gale, Nightwell, Stormwrack and Captain Vantage.</p>
+    </div>
+    <div>
+      <p><b>Is it seasonal?</b> Partly. Callouts did fall about 15%, from about 140 a week to 110–127. But fewer callouts can't explain why misses rose tenfold, why it happened in a single week, or why four people lost 70% of their pings while others gained.</p>
+      <p><b>What it costs:</b> callouts needing three or more tries more than doubled (12 → 26) despite fewer callouts, and the share nobody took doubled. Recovery in September comes largely from the four responders no longer being asked, not from them answering again.</p>
+      <p><b>Next:</b> confirm with Wen why missing a few pings sends someone that far down the list. Then take the options to Helen, including undoing part of 4.2.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap cols">
+  <div>
+    <h2>Pings a week per responder, before vs after</h2>
+    <p class="note">Grey dot = before 12 Aug (6.3 weeks); coloured = after (3.7 weeks). Sorted by change.</p>
+    <div class="db" id="db"></div>
+  </div>
+  <div>
+    <h2>Missed pings per day, 5–24 August</h2>
+    <p class="note">Before the release, 0–1 a day. Release day 7, the next day 12, and never back to normal.</p>
+    <div class="daily" id="daily"></div>
+    <div class="dlab"><span>5 Aug</span><span>12 Aug</span><span>24 Aug</span></div>
+    <h3 style="margin-top:28px">The first five days decided it</h3>
+    <div class="scroll"><table class="tbl">
+      <thead><tr><th>Responder</th><th>Pings 12–16 Aug</th><th>Missed</th><th>Pings, last 2 weeks</th></tr></thead>
+      <tbody id="first"></tbody>
+    </table></div>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>Five insights, ranked by evidence</h2>
+  <div class="scroll"><table class="tbl stack">
+    <thead><tr><th>Insight</th><th>Why it matters</th><th>Evidence</th><th>Confidence</th></tr></thead>
+    <tbody id="ins"></tbody>
+  </table></div>
+</div></section>
+
+<section class="band"><div class="wrap cols">
+  <div>
+    <h2>Tensions in the data</h2>
+    <ul class="clean">
+      <li><b>The recovery is partly an illusion.</b> The taken share climbs back to 73% partly because the four responders who missed are barely asked any more. The headline improves while their problem gets worse.</li>
+      <li><b>Seasonality is real but small.</b> Callouts fell about 15% in the same weeks. That supports Priya's "August is soft," but it accounts for none of the jump in misses.</li>
+      <li><b>Winners also miss more.</b> The Gale (4 → 8 missed) and Nightwell (3 → 8) are missing more too. Being busier may be tiring them, as Kip described.</li>
+      <li><b>Unfilled callouts doubled while demand fell.</b> With fewer callouts, more of them went to nobody. Someone was available but not asked, or asked too late.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>What the ping log can't show</h2>
+    <ul class="clean">
+      <li>How many seconds a responder took. The log only records the outcome, not the time to answer.</li>
+      <li>Why the ranking pushes people down after a miss. That's in the code and with Wen.</li>
+      <li>Last August, so seasonality can't be checked year on year.</li>
+      <li>Whether the four collapsed responders were available but skipped, or marked unavailable.</li>
+      <li>How far away each responder was. Travel times sit in a separate table.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>Action plan</h2>
+  <div class="scroll"><table class="tbl stack">
+    <thead><tr><th>When</th><th>Action</th><th>Follows from</th><th>Effort</th></tr></thead>
+    <tbody id="play"></tbody>
+  </table></div>
+</div></section>
+
+<section class="band"><div class="wrap cols">
+  <div>
+    <h2>Questions to close the gaps</h2>
+    <ol>
+      <li>Wen: why does missing a few pings drop someone from about 12 a week to 1? Does a miss count the same as a no?</li>
+      <li>Ravi: what did callouts and taken share look like in August 2025?</li>
+      <li>Were Vesper, Farlight, The Undertow and Meteor Mite available while not being pinged?</li>
+      <li>How long do responders actually take to answer, and how long did they take before 12 August?</li>
+      <li>Who took the unfilled callouts, if anyone, and how did they get resolved?</li>
+    </ol>
+  </div>
+  <div>
+    <h2>Related pages</h2>
+    <ul class="clean">
+      <li><a href="https://claude.ai/artifact/YYfn5gdFXvRRymBeJarxRA">4.2 Interview Synthesis</a></li>
+      <li><a href="https://claude.ai/artifact/M6gDVuZV6TV2oehuL7tPfS">4.2 Ticket Synthesis</a></li>
+      <li><a href="https://claude.ai/artifact/6bw9V6sN3QRWeDhRgt7Vx9">4.2 Both Piles Reference</a></li>
+    </ul>
+    <h3 style="margin-top:20px">Suggested line for the pings</h3>
+    <p>Missed pings jumped from about 4 to 38 a week in release week while turned-down pings stayed flat, and four responders who missed early (Vesper, Farlight, The Undertow, Meteor Mite) lost about 70% of their pings to others.</p>
+  </div>
+</div></section>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m]));
+const wk=[["29 Jun",132,37,3],["6 Jul",131,35,4],["13 Jul",133,35,6],["20 Jul",132,39,5],["27 Jul",132,34,4],["3 Aug",134,36,2],["10 Aug",96,43,38],["17 Aug",104,26,28],["24 Aug",108,30,24],["31 Aug",120,24,21]];
+const max=190;
+document.getElementById("vol").innerHTML=wk.map((w,i)=>{const tot=w[1]+w[2]+w[3],pct=Math.round(w[1]/tot*100);return `<div class="col${i===6?" hot":""}"><i class="t" style="height:${w[1]/max*100}%"></i><i class="d" style="height:${w[2]/max*100}%"></i><i class="m" style="height:${w[3]/max*100}%"></i><span class="pct" style="bottom:calc(${tot/max*100}% + 4px)">${pct}%</span></div>`}).join("");
+document.getElementById("wks").innerHTML=wk.map(w=>`<span>${esc(w[0])}</span>`).join("");
+const rs=[["Farlight",11.9,3.0],["Vesper",13.7,4.6],["The Undertow",11.9,3.8],["Meteor Mite",11.1,3.8],["Corporal Ashgrove",10.0,7.8],["Halfmoon",11.0,8.9],["The Drift",6.2,7.5],["Sgt. Bulwark",9.1,10.5],["The Longcast",7.2,8.6],["Cindermark",9.1,11.3],["Ironvale",8.1,10.5],["Nightwell",15.1,18.8],["Captain Vantage",12.1,15.9],["Sgt. Falkirk",10.0,14.0],["Stormwrack",13.0,17.0],["The Gale",13.0,18.6]];
+const X=v=>v/20*100;
+document.getElementById("db").innerHTML=rs.map(r=>{const d=r[2]-r[1],down=d<0,c=down?"var(--acc)":"var(--sup)";return `<div class="dr${down&&d<-5?" down":""}"><span>${d<-5?`<b>${esc(r[0])}</b>`:esc(r[0])}</span><div class="dt"><i class="ln" style="left:${X(Math.min(r[1],r[2]))}%;width:${Math.abs(X(d))}%;background:${c}"></i><i class="a" style="left:${X(r[1])}%"></i><i class="b" style="left:${X(r[2])}%;background:${c}"></i></div><em>${r[1].toFixed(1)} → ${r[2].toFixed(1)}</em></div>`}).join("");
+const daily=[1,0,0,1,0,0,1,7,12,8,6,4,1,2,6,4,7,2,6,6];
+document.getElementById("daily").innerHTML=daily.map((v,i)=>`<i class="${i<7?"pre":""}" style="height:${Math.max(v,0.3)/12*100}%" title="${v}"></i>`).join("");
+const first=[["Vesper",9,4,3,1],["Farlight",7,4,1,1],["The Undertow",8,5,2,1],["Meteor Mite",7,4,3,1],["The Gale",11,2,41,0],["Nightwell",11,2,41,0],["Stormwrack",10,3,37,0]];
+document.getElementById("first").innerHTML=first.map(r=>`<tr class="${r[4]?"hl":""}"><td>${esc(r[0])}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td><td class="n">${r[3]}</td></tr>`).join("");
+const ins=[
+ ["A. The break is misses, not refusals","Responders didn't stop wanting work. They stopped reaching the phone in time. That points at the answer window, not at motivation.","Missed 4 → 38 a week; turned down about 34 a week before and after","hi","High"],
+ ["B. It happened in one week, on release day","A seasonal slide would be gradual. This is a step change on 12 Aug.","Misses 0–1 a day to 7, then 12; taken share 78% → 54%","hi","High"],
+ ["C. A few early misses sent four people to the bottom","Four responders missed about half their first pings and never recovered. Others with 2–3 early misses kept going.","4–5 missed of 7–9 pings; then 1–3 pings each in the last two weeks","hi","High"],
+ ["D. Work moved to a smaller group","The busiest got busier and are now missing more too. Unfilled callouts doubled.","The Gale 13 → 18.6 a week; unfilled 5.5% → 11.1%; 3+ tries 12 → 26","md","Medium"],
+ ["E. Seasonality is real but secondary","Callouts fell about 15%, which explains fewer pings, not more misses or the collapse.","Callouts about 140 → 110–127 a week","md","Medium"]
+];
+document.getElementById("ins").innerHTML=ins.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td><span class="conf ${r[3]}">${esc(r[4])}</span></td></tr>`).join("");
+const play=[
+ ["This week","Take this page to Wen and ask her to explain, from the code, why a few misses drop someone that far","C","Low"],
+ ["This week","Ask Ravi for August 2025 callouts and taken share to size the seasonal effect","E","Low"],
+ ["This week","Report taken share alongside misses and pings per responder, so a recovering headline can't hide the four","Tensions","Low"],
+ ["30–60 days","Choose the fix with Wen and Helen: more time to answer, stop counting a miss as a no, let scores recover, or undo that part of 4.2","A, B, C","Medium"],
+ ["30–60 days","Watch the overloaded group (The Gale, Nightwell) for burnout and rising misses","D","Low"],
+ ["Guardrail","Don't call it fixed because taken share is back near 73%. Check the four responders' ping counts first","Tensions","n/a"]
+];
+document.getElementById("play").innerHTML=play.map(r=>`<tr>${r.map((v,i)=>`<td>${i===0?`<b>${esc(v)}</b>`:esc(v)}</td>`).join("")}</tr>`).join("");
+}
+</script>
+</body>
+</html>
