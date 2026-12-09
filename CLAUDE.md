@@ -152,3 +152,20 @@ no jargon.
 - Pages in 02-super-hearing: interview-synthesis.html,
   ticket-synthesis.html, both-piles-synthesis.html (also published as
   private artifacts). Student likes TL;DR, exec summary, tables, charts.
+
+### Module 3 findings (pings + stress test)
+- Pings table: missed pings went from about 4 a week (2%) to 38 in release
+  week; turn-downs stayed steady. Unfilled callouts 5.5% to 11.1%.
+- Stress test: seasonal dip and responder fatigue ruled out; step change at
+  release supported; penalty loop supported but not proven (early misses vs
+  collapse r = -0.84). Vesper, Farlight, The Undertow, Meteor Mite fell from
+  11-14 pings a week to 0.5-1.5; The Gale rose to about 20.
+- Headline taken share is back to about 73% only because the four are barely
+  asked; misses for everyone else are still about 12% vs 2%.
+- Riverside, Southport, Kingsbridge now go unfilled 21-26% (was ~5%).
+- Strategy doc (Claude Docs, not in this folder):
+  https://claude.ai/artifact/WWRpBQLGTMAqYD6Ch3Kyx4. Recommends no revert;
+  restore the four, stop counting a miss as a no, test a 75s window, answer
+  the 45 tickets. Open: does Supply read the acceptance score?
+- Pages in 03-rewind: ping-synthesis.html, stress-test.html,
+  dispatch-after-4-2.html.
