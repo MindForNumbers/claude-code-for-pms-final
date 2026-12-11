@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What if we revert to 90s?</title>
+<meta name="claude:search" content="An interactive what-if model for putting a dispatch app's answer window back from 60 to 90 seconds. Drag a slider for how much of the extra missed pings the window caused, toggle whether bursts of misses are delivery failures, and see unanswered callouts, missed pings and area coverage change, plus why four responders stay stuck. Navy band with magenta and blue; reads like a scenario calculator or counterfactual model.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE a scenario calculator for a PM deciding on a partial rollback: plain, honest about assumptions
+   IDEA a replay: the real callouts since 12 Aug run again with a 90-second window
+   PICTURE the live result: unanswered share now vs after revert vs before 4.2, with area bars beneath
+   COLOUR AND TYPE white, oxford band, magenta for today, blue for the modelled revert, grey for before 4.2; Red Hat Display/Text
+   LAYOUT band with answer; controls beside live result; area bars; the four's trap; assumptions and method */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0d1530,#e9edf7);--mute:light-dark(#4d5672,#a3acc6);--band:#0b1f4b;--now:light-dark(#d10f58,#ff5c94);--rev:light-dark(#2f5bd3,#7d9bf0);--old:light-dark(#8a91a5,#6f7894);--line:light-dark(#dde2ee,#1e2a4d);--panel:light-dark(#f4f6fb,#0d1838)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,46px)}h2{font-size:clamp(21px,2.4vw,27px);margin-bottom:10px}h3{font-size:17px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:74ch}
+.band{padding:clamp(26px,3.6vw,50px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+.top{background:var(--band);color:#fff}.kick{font-size:13px;color:#b9c4e4;margin-bottom:10px}
+.ans{font-size:clamp(17px,1.8vw,20px);color:#dfe5f5;margin-top:14px;max-width:84ch}
+.alt{background:var(--panel)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,4vw,48px);align-items:start}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:18px}
+label{display:block;font-weight:700;margin-top:4px}
+.rng{display:flex;align-items:center;gap:12px;margin:6px 0 2px}
+.rng input{flex:1;accent-color:var(--rev);height:32px}
+.rng b{font:700 22px "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-weight:500}
+.chk input{width:22px;height:22px;margin-top:2px;accent-color:var(--rev);flex:none}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{font:inherit;font-size:14px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 12px;cursor:pointer}
+button[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--rev);outline-offset:2px}
+.note{font-size:14px;color:var(--mute)}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.k{border-top:3px solid;padding-top:8px}.k b{display:block;font:700 clamp(28px,3.4vw,40px)/1 "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums}
+.k span{font-size:13.5px;color:var(--mute)}
+.cmp{display:grid;gap:10px;margin-top:18px}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:14px}
+.tr{background:var(--line);height:20px;border-radius:4px;overflow:hidden}.tr i{display:block;height:100%;border-radius:4px}
+.row b{text-align:right;font-variant-numeric:tabular-nums}
+.areas{display:grid;gap:7px}
+.arow{display:grid;grid-template-columns:8.5em minmax(0,1fr) 7.5em;gap:10px;align-items:center;font-size:14px}
+.atr{position:relative;height:18px;background:var(--line);border-radius:4px}
+.atr i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.atr .n{background:var(--now);opacity:.35}.atr .r{background:var(--rev)}
+.atr .o{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.arow b{font-variant-numeric:tabular-nums;text-align:right;font-weight:500;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin:10px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.scroll{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;font-size:15px}
+.tbl th{font-size:13px;color:var(--mute);font-weight:500}.tbl td.v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl tr.four td{font-weight:700}
+.callout{border-left:4px solid var(--now);background:var(--bg);padding:12px 16px;border-radius:4px;margin-top:14px}
+ul.clean{margin:0;padding-left:20px}ul.clean li{margin:7px 0}
+a{color:var(--rev)}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.big{grid-template-columns:minmax(0,1fr)}.row,.arow{grid-template-columns:7em minmax(0,1fr) 3.8em}.arow b small{display:none}}
+@media(prefers-reduced-motion:no-preference){.tr i,.atr i{transition:width .25s ease}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <div class="wrap">
+    <div class="kick">Rook Dispatch · what-if model · replays the real callouts from 12 Aug to 6 Sep</div>
+    <h1>Going back to 90 seconds would win back a quarter to three quarters of the lost coverage, but it won&rsquo;t bring the four back</h1>
+    <p class="ans">Replaying the 440 callouts since 4.2 with a 90-second window, unanswered callouts fall from 11.1% to between 7% and 10% (they were 5.5% before 4.2). The range depends on how many misses were really delivery failures. The four quiet responders stay stuck either way: their estimated track-record score is already at zero, and with about one ping a week they can't climb back without a reset.</p>
+  </div>
+</header>
+
+<section class="band" id="model">
+  <div class="wrap two">
+    <div class="card">
+      <h2>Your assumptions</h2>
+      <label for="w">Share of the extra missed pings the 60s window caused</label>
+      <div class="rng"><input type="range" id="w" min="0" max="100" step="5" value="70"><b id="wv"></b></div>
+      <p class="note">0% means the window didn't matter. 100% means every miss above the pre-4.2 rate (2.4%) would have been answered with 90 seconds.</p>
+      <div class="chk"><input type="checkbox" id="bf" checked><label for="bf" style="margin:0;font-weight:500">Bursts of misses are delivery failures, so a longer window won't fix them <span class="note">(33 of the 110 misses since 12 Aug came within 30 minutes of another responder's miss)</span></label></div>
+      <div class="presets" role="group" aria-label="Scenarios">
+        <button type="button" data-w="100" data-b="0">Window explains it all</button>
+        <button type="button" data-w="70" data-b="1">Window + delivery bursts</button>
+        <button type="button" data-w="40" data-b="1">Mostly delivery</button>
+      </div>
+      <p class="note" style="margin-top:14px">A recovered miss becomes a take 78% of the time, the pre-4.2 share of answered pings that were taken. The rest become turn-downs, which still leave a thin-cover callout unanswered.</p>
+    </div>
+    <div>
+      <div class="big">
+        <div class="k" style="border-color:var(--rev)"><b id="kU"></b><span>unanswered callouts with 90s (now 11.1%)</span></div>
+        <div class="k" style="border-color:var(--rev)"><b id="kM"></b><span>pings missed with 90s (now 18.0%, 110 of 611)</span></div>
+        <div class="k" style="border-color:var(--rev)"><b id="kC"></b><span>callouts answered that weren't, over 26 days</span></div>
+      </div>
+      <div class="cmp">
+        <div class="row"><span>Before 4.2</span><div class="tr"><i style="width:49.5%;background:var(--old)"></i></div><b>5.5%</b></div>
+        <div class="row"><span>Today (60s)</span><div class="tr"><i style="width:100%;background:var(--now)"></i></div><b>11.1%</b></div>
+        <div class="row"><span>Modelled (90s)</span><div class="tr"><i id="bR" style="background:var(--rev)"></i></div><b id="bRv"></b></div>
+      </div>
+      <p id="verdict" style="margin-top:16px"></p>
+      <p class="note">Floor: even if the window explains everything, about 22 callouts (5.0%) still go unanswered after turn-downs, as they did before 4.2.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Unanswered callouts by area</h2>
+    <div class="legend"><span><i style="background:var(--now);opacity:.35"></i>Today</span><span><i style="background:var(--rev)"></i>Modelled with 90s</span><span><i style="background:var(--ink);width:2px"></i>Before 4.2 average (5.5%)</span></div>
+    <div class="areas" id="areas"></div>
+    <p class="note" style="margin-top:12px">Areas with 16–57 callouts each since 12 Aug, so single callouts move these a lot. Kingsbridge recovers least because half its unanswered callouts had no miss at all.</p>
+  </div>
+</section>
+
+<section class="band" id="four">
+  <div class="wrap two">
+    <div>
+      <h2>Why the four stay stuck</h2>
+      <p>Replaying the ranking's own score rules (a take adds 0.08, a miss or no takes 0.12, limits 0 to 1) on every ping since 29 June gives each responder's estimated track-record score.</p>
+      <div class="callout"><b>A 90-second window from day one would have kept the four's scores high in release week. Reverting now doesn't undo it.</b> Their estimated scores hit zero by early September. Each needs about 10 takes in a row to get back to 0.8, and they get about one ping a week. Only a reset (action 1c) gets them back.</div>
+      <p class="note" style="margin-top:12px">Nightwell dipped almost as low in release week and recovered, because Nightwell kept getting pinged. Score alone doesn't decide who gets asked: distance counts for 60%, and Vesper's travel estimate is about 32 minutes too high.</p>
+    </div>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th>Responder</th><th style="text-align:right">Before 4.2</th><th style="text-align:right">16 Aug, actual</th><th style="text-align:right">16 Aug, with 90s</th><th style="text-align:right">7 Sep, actual</th></tr></thead>
+        <tbody id="sc"></tbody>
+      </table>
+      <p class="note" style="margin-top:8px">Estimates: scores start at 0.5 on 29 June. Production scores may differ (they sit in program memory in our copy). The 90s column applies the slider to release-week misses only and can't add the extra pings a higher score would have brought.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap two">
+    <div>
+      <h2>What the model assumes</h2>
+      <ul class="clean">
+        <li><b>Same callouts, same order of responders.</b> It replays each real ping chain. It doesn't re-rank anyone or add pings that never happened.</li>
+        <li><b>A recovered miss</b> becomes a take 78% of the time, otherwise a turn-down. With thin cover, a turn-down still leaves the callout unanswered.</li>
+        <li><b>A baseline 2.4% of pings are missed anyway</b>, as before 4.2.</li>
+        <li><b>The slider is the big unknown.</b> Ravi's answer times (share of takes that landed between 60s and 90s) or delivery logs would pin it down.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>What it leaves out</h2>
+      <ul class="clean">
+        <li><b>Speed.</b> With 90s, each miss that still happens holds the next responder back 30 seconds longer.</li>
+        <li><b>Knock-on effects.</b> Higher scores would have kept more responders in the mix. The real benefit from day one could be larger; the benefit from reverting now is smaller, because scores already sank.</li>
+        <li><b>Demand.</b> Callouts fell about 12% after 4.2; the model keeps the real volume.</li>
+        <li>Data: pings and callouts, 29 Jun – 6 Sep. Rules: <code>config.py</code>, <code>history.py</code>. See the <a href="https://claude.ai/artifact/Qat7FyxXS7AFYrLLih5vGz">stack rank</a>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+  const P_TAKE = 831 / 1060, BASE = 25 / 1063, ISO = 77 / 489, BUR = 33 / 122;
+  const EX_I = (ISO - BASE) / ISO, EX_B = (BUR - BASE) / BUR;
+  const AREAS = {"Eastgate":[57,"0/1 0/0 0/1 1/0 0/0 0/0"],"Foundry Row":[22,"0/1"],"Greenway":[16,"0/1 0/0"],"Harborside":[32,"0/1 0/1"],"Hillcrest":[30,"0/0 0/1"],"Kingsbridge":[28,"0/0 0/0 1/0 0/0 0/1 0/1"],"Lakeshore":[19,"0/0 0/0"],"Midtown":[38,"0/0 0/0 0/0 0/0"],"Mill District":[22,"0/0 0/0"],"Northfield":[21,"0/1 0/0"],"Old Town":[38,"0/0 0/1"],"Riverside":[23,"0/0 1/0 0/1 0/1 0/1 0/1"],"Southport":[40,"0/1 0/0 0/1 0/1 0/1 1/0 0/0 1/0 0/1"],"Uptown":[31,"0/1"],"Westbury":[23,"0/1 0/0"]};
+  const SC = {"Captain Vantage":{"s0":0.96,"wk":"DMDTTTTTD","all":"DMDTTTTTDTTTMTMDTTTTTTDTTTTMTTTDTTDTTTTTDTTDTTTTMTTDTTTDMTT"},"Cindermark":{"s0":0.96,"wk":"DTDTTMT","all":"DTDTTMTTTTTTTMTDDTTTDTTDTTMMTTTTDDTTTTTTMT"},"Corporal Ashgrove":{"s0":0.88,"wk":"TTDMDTT","all":"TTDMDTTTDTTMDTTMTTTTDTMDTTTTT"},"Farlight":{"s0":0.84,"wk":"TMDMMMT","all":"TMDMMMTMDMM"},"Halfmoon":{"s0":0.88,"wk":"DMTTTMDT","all":"DMTTTMDTTDMTTTDTMTTTDTDTMTTTDTTTT"},"Ironvale":{"s0":1.0,"wk":"TDMTDT","all":"TDMTDTTTTMDMDTTTTTTMDTTTMTTTTTTTTTTMMTD"},"Meteor Mite":{"s0":1,"wk":"DMMMTTM","all":"DMMMTTMDTMMDMM"},"Nightwell":{"s0":0.96,"wk":"TTTDDTMMDDT","all":"TTTDDTMMDDTMTDTTTTTDTTTTTTMTTTTTTTTDTDDDTTTMTTMTDTDTMTTDDTTTDTTTTTTTTM"},"Sgt. Bulwark":{"s0":0.8,"wk":"MTTDMDT","all":"MTTDMDTTTDTTTTTMTDTDMTTMTTTTMTDTTTMTTTT"},"Sgt. Falkirk":{"s0":1,"wk":"DTTMTMTT","all":"DTTMTMTTTTDTTTDTMTTTMDTMTTTTTTTDMTTTTTTTTDTTTMTDTTDM"},"Stormwrack":{"s0":0.88,"wk":"TTTMMMDTTD","all":"TTTMMMDTTDDTTDTTTTTTMMTTTTTTTDTMTMDTTTDTTTTTTTMTTTTTDTTTTTTTTDM"},"The Drift":{"s0":1,"wk":"MTDMT","all":"MTDMTTTTMTTDTTTTTDMTTTMTTDDT"},"The Gale":{"s0":0.96,"wk":"MMTTTDTDTDT","all":"MMTTTDTDTDTTTDTTTTDMDTTTTMTTTMMTTDTTTDTTTTTDDTTTDDTTTMTTTMTTTTTTTTTDT"},"The Longcast":{"s0":1,"wk":"TTDTDM","all":"TTDTDMTTTMTDTTMMDTTTDTTMTTTTTTDT"},"The Undertow":{"s0":0.88,"wk":"MMTTMMMD","all":"MMTTMMMDDTMMMM"},"Vesper":{"s0":0.96,"wk":"MTMTDTMMT","all":"MTMTDTMMTTMMDMDMM"}};
+  const FOUR = ['Vesper', 'Farlight', 'The Undertow', 'Meteor Mite'];
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const w = document.getElementById('w'), bf = document.getElementById('bf');
+  const step = (s, o) => o === 'T' ? Math.min(1, s + 0.08) : Math.max(0, s - 0.12);
+  const replay = (s, seq) => { for (const o of seq) s = step(s, o); return s; };
+  function seeded(n) { let x = n; return () => ((x = (x * 1664525 + 1013904223) % 4294967296) / 4294967296); }
+  function model(W, burstFixed) {
+    const qi = W * EX_I * P_TAKE, qb = burstFixed ? 0 : W * EX_B * P_TAKE;
+    let tot = 0; const per = {};
+    for (const [a, [n, ch]] of Object.entries(AREAS)) {
+      let u = 0, now = 0;
+      for (const c of ch.split(' ')) { const [b, i] = c.split('/').map(Number); u += (1 - qb) ** b * (1 - qi) ** i; now++; }
+      per[a] = { n, now: 100 * now / n, rev: 100 * u / n }; tot += u;
+    }
+    const miss = 77 * (1 - W * EX_I) + 33 * (burstFixed ? 1 : 1 - W * EX_B);
+    return { tot, pct: 100 * tot / 440, miss, mpct: 100 * miss / 611, per };
+  }
+  function scores(W) {
+    const conv = W * EX_I, rnd = seeded(7), out = {};
+    for (const [r, d] of Object.entries(SC)) {
+      let sum = 0; const N = 1500;
+      for (let k = 0; k < N; k++) { let s = d.s0; for (let o of d.wk) { if (o === 'M' && rnd() < conv) o = rnd() < P_TAKE ? 'T' : 'D'; s = step(s, o); } sum += s; }
+      out[r] = { s0: d.s0, act: replay(d.s0, d.wk), rev: sum / N, now: replay(d.s0, d.all) };
+    }
+    return out;
+  }
+  function render() {
+    const W = +w.value / 100, B = bf.checked, m = model(W, B);
+    document.getElementById('wv').textContent = w.value + '%';
+    document.getElementById('kU').textContent = m.pct.toFixed(1) + '%';
+    document.getElementById('kM').textContent = m.mpct.toFixed(1) + '%';
+    document.getElementById('kC').textContent = '+' + Math.round(49 - m.tot);
+    document.getElementById('bR').style.width = (m.pct / 11.1 * 100) + '%';
+    document.getElementById('bRv').textContent = m.pct.toFixed(1) + '%';
+    const share = Math.round((11.1 - m.pct) / (11.1 - 5.5) * 100);
+    document.getElementById('verdict').textContent = `Under these assumptions, going back to 90 seconds would recover about ${share}% of the coverage lost since 4.2: roughly ${Math.round(49 - m.tot)} more callouts answered over 26 days, about ${Math.round((49 - m.tot) / 26 * 7)} a week.`;
+    document.getElementById('areas').innerHTML = Object.entries(m.per).sort((x, y) => y[1].now - x[1].now).map(([a, v]) => {
+      const sc = (p) => Math.min(100, p / 30 * 100);
+      return `<div class="arow"><span>${esc(a)}</span><div class="atr"><i class="n" style="width:${sc(v.now)}%"></i><i class="r" style="width:${sc(v.rev)}%"></i><span class="o" style="left:${sc(5.5)}%"></span></div><b>${v.now.toFixed(0)}% → ${v.rev.toFixed(0)}% <small class="note">of ${v.n}</small></b></div>`;
+    }).join('');
+    const s = scores(W);
+    document.getElementById('sc').innerHTML = Object.entries(s).sort((x, y) => x[1].now - y[1].now).map(([r, v]) => `<tr class="${FOUR.includes(r) ? 'four' : ''}"><td>${esc(r)}</td><td class="v">${v.s0.toFixed(2)}</td><td class="v">${v.act.toFixed(2)}</td><td class="v">${v.rev.toFixed(2)}</td><td class="v">${v.now.toFixed(2)}</td></tr>`).join('');
+    document.querySelectorAll('[data-w]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.w === +w.value && (b.dataset.b === '1') === B)));
+  }
+  w.addEventListener('input', render); bf.addEventListener('change', render);
+  document.querySelectorAll('[data-w]').forEach((b) => b.addEventListener('click', () => { w.value = b.dataset.w; bf.checked = b.dataset.b === '1'; render(); }));
+  render();
+}
+</script>
+</body>
+</html>

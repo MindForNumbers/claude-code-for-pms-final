@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What broke after 4.2: stack rank</title>
+<meta name="claude:search" content="A ranked list of explanations for what went wrong after a dispatch software release, scored on likelihood and impact. Hypotheses are grouped into triggers, amplifiers, side effects and process gaps, each with evidence for and against, a test and a fix, followed by explanations that were ruled out. Navy band, magenta and amber tier colours, a score chart; reads like a root-cause analysis or incident hypothesis tree.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE a working evidence file a PM can put in front of engineers: plain, scored, every claim sourced
+   IDEA an incident review's hypothesis board: causes stacked in tiers, each card carrying its own score and test
+   PICTURE a ranked score chart coloured by tier, beside a before/after split of unanswered callouts
+   COLOUR AND TYPE white, oxford band, magenta triggers, amber amplifiers, blue side effects, grey process; Red Hat Display/Text
+   LAYOUT band with answer, TL;DR and figures; chart pair; chain; tier sections of cards; ruled out table; what would change it */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0d1530,#e9edf7);--mute:light-dark(#4d5672,#a3acc6);--band:#0b1f4b;--t:light-dark(#d10f58,#ff5c94);--a:light-dark(#b06f00,#f5c04a);--s:light-dark(#3d63c9,#7d9bf0);--p:light-dark(#5d6680,#9aa3bd);--ok:light-dark(#0f8a5f,#4fd1a1);--line:light-dark(#dde2ee,#1e2a4d);--panel:light-dark(#f4f6fb,#0d1838)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px)}h2{font-size:clamp(21px,2.4vw,27px);margin-bottom:10px}h3{font-size:18px}
+p{margin:0 0 12px;max-width:74ch}code{font-family:"Red Hat Mono",monospace;font-size:14px}
+.band{padding:clamp(26px,3.6vw,52px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+.top{background:var(--band);color:#fff}.kick{font-size:13px;color:#b9c4e4;margin-bottom:10px}
+.ans{font-size:clamp(17px,1.8vw,20px);color:#dfe5f5;margin-top:14px;max-width:84ch}
+.lede{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,52px);margin-top:24px;align-items:start}
+.tldr{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:16px 20px}
+.tldr ol{margin:0;padding-left:22px}.tldr li{margin:6px 0}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.fig1{border-top:2px solid rgba(255,255,255,.35);padding-top:10px}
+.fig1 b{display:block;font:700 clamp(28px,3.4vw,40px)/1 "Red Hat Display",sans-serif;white-space:nowrap}
+.fig1 span{font-size:14px;color:#d5dcf0}.fig1.hot b{color:#ff6b9d}
+.alt{background:var(--panel)}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+.bars{display:grid;gap:7px;margin-top:6px}
+.bar{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 2.4em;gap:10px;align-items:center;font-size:14px}
+.bar .tr{background:var(--line);border-radius:4px;height:16px;overflow:hidden}.bar .tr i{display:block;height:100%;border-radius:4px}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.bar a{color:var(--ink);text-decoration:none}.bar a:hover{text-decoration:underline}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-top:12px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.split{display:grid;gap:14px;margin-top:8px}
+.srow .lab{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}
+.srow .lab b{font-variant-numeric:tabular-nums}
+.stk{display:flex;height:30px;border-radius:5px;overflow:hidden;background:var(--line)}
+.stk i{display:block;height:100%}
+.note{font-size:14px;color:var(--mute)}
+.chain{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:10px}
+.link{border-radius:10px;padding:14px;background:var(--bg);border:1px solid var(--line);border-top:5px solid}
+.link h3{font-size:16px;margin-bottom:6px}.link p{font-size:14px;margin:0}
+.tier{margin-top:8px}
+.thead{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:12px}
+.thead p{margin:0;color:var(--mute)}
+.cards{display:grid;gap:14px}
+.card{background:var(--bg);border:1px solid var(--line);border-left:6px solid;border-radius:10px;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:6px 20px}
+.card h3{grid-column:1}.sc{grid-column:2;grid-row:1/3;text-align:right}
+.sc b{display:block;font:700 34px/1 "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums}
+.sc span{font-size:13px;color:var(--mute);display:block;margin-top:4px}
+.dots{display:inline-flex;gap:3px;vertical-align:middle}.dots i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--ink)}
+.claim{grid-column:1;color:var(--mute);margin:0}
+.grid4{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:8px;font-size:14.5px}
+.grid4 h4{margin:0 0 4px;font-size:13px;color:var(--mute);font-weight:700}
+.grid4 ul{margin:0;padding-left:17px}.grid4 li{margin:3px 0}
+.scroll{overflow-x:auto}
+.mdl{grid-column:1/-1;margin:8px 0 0;font-size:14.5px;background:var(--panel);border-radius:8px;padding:10px 12px;max-width:none}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top;font-size:15px}
+.tbl th{font-size:13px;color:var(--mute);font-weight:500}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:20px;white-space:nowrap}
+.out{background:var(--line);color:var(--ink)}.weak{background:light-dark(#fde7c2,#4a3600);color:light-dark(#6b4300,#ffd77a)}
+ul.clean{margin:0;padding-left:20px}ul.clean li{margin:7px 0}
+.nav{display:flex;gap:8px 18px;flex-wrap:nowrap;overflow-x:auto;font-size:14px;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+.nav a{flex:none;color:var(--ink)}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+html{scroll-padding-top:60px}
+@media(max-width:900px){.lede,.two{grid-template-columns:minmax(0,1fr)}.chain{grid-template-columns:repeat(2,minmax(0,1fr))}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.chain,.grid4{grid-template-columns:minmax(0,1fr)}.card{grid-template-columns:minmax(0,1fr) 92px}.sc b{font-size:28px}.bar{grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.2em;font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute)}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <div class="wrap">
+    <div class="kick">Rook Dispatch · Release 4.2 · working hypothesis, v3: modelled and tested · data to 7 Sep</div>
+    <h1>What broke after 4.2, ranked</h1>
+    <p class="ans">Two things create the misses. The 60-second window is too short for many yeses, and that drives most everyday misses. Some pings never arrive, in bursts and possibly on four responders' phones, and no window length fixes those. Older rules turn the misses into damage. Most areas have one nearby responder, so one miss often means nobody comes. And a miss counts as a "no" that never wears off: a ranking rebuilt from the code shows that's why four responders lost their own areas.</p>
+    <div class="lede">
+      <div class="tldr">
+        <ol>
+          <li><b>60-second window</b> (25). Misses 2% → 29% on 12–16 Aug. Extra home-area misses came out of takes, not turn-downs: slow yeses.</li>
+          <li><b>Pings fail to arrive</b> (20). Turn-downs vanish during bursts. Up to half of misses, and it limits every other fix. Needs logs.</li>
+          <li><b>Thin cover</b> (20). 14 of 15 areas have one home responder; 40 of 49 unanswered callouts got a single ping.</li>
+          <li><b>Miss = "no," no recovery</b> (20). Modelled: freeze scores and the four never lose their home areas.</li>
+          <li><b>Headline number hides it</b> (20). Taken share looks recovered (73%) while unanswered callouts stay doubled.</li>
+        </ol>
+      </div>
+      <div class="figs">
+        <div class="fig1 hot"><b>5.5% → 11.1%</b><span>callouts nobody took, before vs after 12 Aug (48 of 879 → 49 of 440)</span></div>
+        <div class="fig1 hot"><b>All</b><span>of the rise came from missed pings; turn-down failures stayed at 5%</span></div>
+        <div class="fig1"><b>7–10%</b><span>modelled unanswered share if we go back to 90 seconds (today 11.1%, before 4.2 5.5%)</span></div>
+        <div class="fig1"><b>63% → 4–18%</b><span>the four's share of first pings in their own areas, before 4.2 vs since 17 Aug</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Sections"><a href="#scores">Scores</a><a href="#chain">How they link</a><a href="#triggers">Triggers</a><a href="#amplifiers">Amplifiers</a><a href="#effects">Side effects</a><a href="#process">How we work</a><a href="#ruled-out">Ruled out</a><a href="#actions">Actions</a><a href="#change">What would change this</a><a href="#review">Review</a></nav>
+
+<section class="band" id="scores">
+  <div class="wrap two">
+    <div>
+      <h2>The stack rank</h2>
+      <p class="note">Score = likelihood (1–5) × impact (1–5). Impact counts unanswered callouts most, then lost work for responders, then overload and trust. Side effects are observed outcomes, scored for harm but not separate causes. Every claim is "consistent with" the data unless it says confirmed.</p>
+      <div class="bars" id="bars"></div>
+      <div class="legend"><span><i style="background:var(--t)"></i>Trigger</span><span><i style="background:var(--a)"></i>Amplifier</span><span><i style="background:var(--s)"></i>Side effect</span><span><i style="background:var(--p)"></i>How we work / open</span></div>
+    </div>
+    <div>
+      <h2>Where the extra unanswered callouts came from</h2>
+      <p class="note">Each bar is the share of callouts nobody took, split by how the pings ended. Source: callouts and pings tables.</p>
+      <div class="split">
+        <div class="srow"><div class="lab"><span>Before 4.2 · 879 callouts</span><b>5.5%</b></div><div class="stk"><i style="width:45.5%;background:var(--p)"></i><i style="width:3.0%;background:var(--t)"></i></div><div class="note">45 ended in turn-downs only (5.1%) · 3 involved a miss (0.3%)</div></div>
+        <div class="srow"><div class="lab"><span>After 4.2 · 440 callouts</span><b>11.1%</b></div><div class="stk"><i style="width:44.6%;background:var(--p)"></i><i style="width:55.0%;background:var(--t)"></i></div><div class="note">22 ended in turn-downs only (5.0%) · 27 involved a miss (6.1%)</div></div>
+      </div>
+      <p class="note" style="margin-top:8px">Scale: full bar = 11.1%. <span style="color:var(--p)">■</span> turned down <span style="color:var(--t)">■</span> a ping was missed</p>
+      <p style="margin-top:14px">Turn-down failures didn't move. <b>The whole doubling is missed pings.</b> In the three worst areas, 12 of 21 unanswered callouts were a single ping that the area's main responder missed. Those areas were picked after looking at the data, and Eastgate also doubled (5% → 10.5%).</p>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="chain">
+  <div class="wrap">
+    <h2>How the causes link</h2>
+    <p>Read left to right. Each tier needs the one before it, so fixing a trigger shrinks everything downstream, and fixing an amplifier limits the damage even if misses continue.</p>
+    <div class="chain">
+      <div class="link" style="border-top-color:var(--t)"><h3>Triggers</h3><p>A 60-second window too short for many yeses, and pings that never arrive (in bursts, maybe on four phones) → more pings missed.</p></div>
+      <div class="link" style="border-top-color:var(--a)"><h3>Amplifiers</h3><p>Thin cover means one miss can leave a callout unanswered. Nobody sees the clock. Misses count as "no." Wrong travel estimates sink nearby responders.</p></div>
+      <div class="link" style="border-top-color:var(--s)"><h3>Side effects</h3><p>Three areas go unanswered. Four responders starved, their areas covered from outside. The Gale overloaded.</p></div>
+      <div class="link" style="border-top-color:var(--p)"><h3>How we work</h3><p>A headline metric that looked fine, no logs, no reply to handlers, nobody watching the release: it ran for weeks.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="hyps"><div class="wrap" id="tiers"></div></section>
+
+<section class="band alt" id="ruled-out">
+  <div class="wrap">
+    <h2>Ruled out, weak or not testable yet</h2>
+    <p>Kept here so teammates can see they were tested, including the "it's seasonal" view in Priya's handoff.</p>
+    <div class="scroll">
+    <table class="tbl stack">
+      <thead><tr><th>Explanation</th><th>Status</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td data-l="Explanation">Seasonal dip (handoff note)</td><td data-l="Status"><span class="pill weak">Unlikely, not testable yet</span></td><td data-l="Why">Step change on release day, not a slope, and turn-downs didn't rise. But our data starts 29 Jun, so there's no last-August baseline, and callouts fell about 12%. Ravi to pull last August.</td></tr>
+        <tr><td data-l="Explanation">Responder fatigue or carelessness</td><td data-l="Status"><span class="pill out">Ruled out</span></td><td data-l="Why">Misses rose for all 16 responders at once. Turn-downs fell (21.1% → 18.0%) and are as fast as ever (median 22s before, 23s after). The four missed about 3% before 4.2.</td></tr>
+        <tr><td data-l="Explanation">Distance, home area, time of day, busy on another job</td><td data-l="Status"><span class="pill out">Ruled out in the data</span></td><td data-l="Why">Tested for the four's misses; none of these separates them from everyone else's. Responders already on the move (Sofia's interviews) weren't tested.</td></tr>
+        <tr><td data-l="Explanation">Every ping arriving a little late</td><td data-l="Status"><span class="pill out">Ruled out</span></td><td data-l="Why">Turn-downs, measured from send time, stayed within 6–40s before and after, even near bursts of misses. A general delay would have pushed them later. (Pings that arrive very late or never can't show up here; see trigger #2.)</td></tr>
+        <tr><td data-l="Explanation">Pings sent to the handler instead</td><td data-l="Status"><span class="pill weak">Weak</span></td><td data-l="Why">Tickets describe the responder's own phone buzzing then going blank. Unconfirmed until we see device logs.</td></tr>
+        <tr><td data-l="Explanation">Filter persistence, tag order, report time zone</td><td data-l="Status"><span class="pill out">Ruled out</span></td><td data-l="Why">Console and report changes. They don't touch ranking or pings.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="note" style="margin-top:10px">Moved out of this table after review: the weight change (now merged into travel estimates) and Availability Confidence not shipping (now tested under thin cover, and a decision under actions).</p>
+  </div>
+</section>
+
+<section class="band" id="actions">
+  <div class="wrap two">
+    <div>
+      <h2>Agreed actions, in order</h2>
+      <p class="note">One change at a time, so each result can be read. Nothing in config.py or ranking changes without Marcus's sign-off.</p>
+      <div class="scroll">
+      <table class="tbl stack">
+        <thead><tr><th>#</th><th>Action</th><th>Waits on</th></tr></thead>
+        <tbody>
+          <tr><td data-l="#">1a</td><td data-l="Action">Reduce the cost of a missed ping (history.py, config.py)</td><td data-l="Waits on">Supply / Wen gate below</td></tr>
+          <tr><td data-l="#">1b</td><td data-l="Action">Let scores ease back toward 0.5</td><td data-l="Waits on">Supply / Wen gate</td></tr>
+          <tr><td data-l="#">1c</td><td data-l="Action">Reset the four's scores; tell their handlers. No reset date promised yet</td><td data-l="Waits on">Wen: where scores live; Supply gate; first explain why the four miss (delivery logs for their phones, test ping with each handler)</td></tr>
+          <tr><td data-l="#">2</td><td data-l="Action">Alert the handler when the only person pinged misses. Re-ping only later</td><td data-l="Waits on">Wen: how the push layer handles resends; Supply if it touches availability</td></tr>
+          <tr><td data-l="#">3</td><td data-l="Action">Two-week test of a 75–90s window, weights kept; ask a few responders how long answering takes</td><td data-l="Waits on">Marcus sign-off</td></tr>
+          <tr><td data-l="#">4</td><td data-l="Action">Countdown on the responder's phone</td><td data-l="Waits on">Sofia to scope app work</td></tr>
+          <tr><td data-l="#">5</td><td data-l="Action">Pull delivery logs: sent vs shown, before and after 12 Aug</td><td data-l="Waits on">Wen, Marcus</td></tr>
+          <tr><td data-l="#">6</td><td data-l="Action">Fix travel estimates for Sgt. Falkirk, Vesper, The Gale</td><td data-l="Waits on">Wen</td></tr>
+          <tr><td data-l="#">7</td><td data-l="Action">Reply to the 45 tickets, with a named owner and date; tag "gone before answer" and "quiet"</td><td data-l="Waits on">Nadia + PM</td></tr>
+          <tr><td data-l="#">8</td><td data-l="Action">Decide whether Availability Confidence stays a Q3 commitment or moves to 4.3, reason written down</td><td data-l="Waits on">Helen + PM</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p style="margin-top:12px"><b>Gate for all of action 1:</b> Supply and Wen confirm whether <code>current_record()</code> includes or depends on recent acceptance, before any score is changed or reset. If it does, a reset would quietly move the four's maintenance bookings.</p>
+    </div>
+    <div>
+      <h2>What Support can tell handlers today</h2>
+      <div class="tldr" style="background:var(--panel);border-color:var(--line)">
+        <p style="margin:0 0 8px">"A change to how pings are sent on 12 August is under review. Missed pings and quiet spells since then are not your fault or your responder's. We'll update you by <i>[date set by the PM]</i>."</p>
+        <p class="note" style="margin:0">Promises nothing about causes and no rollback.</p>
+      </div>
+      <h2 style="margin-top:22px">Blocked on</h2>
+      <ul class="clean">
+        <li><b>Wen:</b> how many people are on the free list per callout; how the push layer handles resends; where scores are stored.</li>
+        <li><b>Ravi:</b> last-August numbers; answer times (what share of takes landed between 60s and 90s).</li>
+        <li><b>Marcus:</b> what production logs today; rough cost and date per action.</li>
+        <li><b>Supply:</b> whether their record uses the acceptance score.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="change">
+  <div class="wrap two">
+    <div>
+      <h2>What would change this ranking</h2>
+      <ul class="clean">
+        <li><b>Delivery logs show bursts of pings never shown on phones after 12 Aug:</b> delivery moves to #1, and the fix is in the push layer, not the window.</li>
+        <li><b>Logs show the same bursts before 4.2:</b> it's an old problem the shorter window exposed; the window test matters most.</li>
+        <li><b>Answer times show takes used to land between 60s and 90s:</b> the window stays firmly #1.</li>
+        <li><b>The 90-second test still shows misses well above 2.4%:</b> what's left is mostly pings that never arrive; delivery moves up.</li>
+        <li><b>The four's phones turn out to be fine and they're simply not answering:</b> the "four's phones" item drops, and the reset becomes a conversation with their handlers.</li>
+        <li><b>Wen says the free list is usually one person:</b> thin cover is a staffing gap; the fix becomes backup cover.</li>
+        <li><b>The four's live scores are near normal:</b> the penalty rule drops and something else explains their silence.</li>
+        <li><b>Last August shows a similar dip:</b> seasonality comes back as a partial factor.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Sources and limits</h2>
+      <ul class="clean">
+        <li>Pings, callouts, travel_times, support_tickets (29 Jun – 7 Sep). Routing code in <code>00-rook/code/dispatch-routing</code>. Sofia's four interviews. 4.2 release page.</li>
+        <li>No answer times, delivery times, score history or free lists in what we have. Push, poll and availability functions are blank in our copy: anything about them is "Wen to confirm."</li>
+        <li>Ticket claims are handler reports, not system data. Interviews describe the experience, not the cause; no responders were interviewed.</li>
+        <li>Models: <a href="https://claude.ai/artifact/1dRZPnkLybWvNQGFNsQCdo">revert-to-90s model</a> · <a href="https://claude.ai/artifact/C14LXuFK7NQn2eBUhu5Up1">score-rule model</a>. Both are replays built on stated assumptions, not measurements.</li>
+        <li>Related pages: <a href="https://claude.ai/artifact/2GLKaUcsdmSSF63TnL6rpA">missed-pings one-pager</a> · <a href="https://claude.ai/artifact/7PHtm1p5DoKcTivwXvfT5X">code tour</a> · <a href="https://claude.ai/artifact/WWRpBQLGTMAqYD6Ch3Kyx4">strategy doc</a>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="review">
+  <div class="wrap">
+    <h2>Review history</h2>
+    <p>v2 was reviewed in three rounds by role-played stakeholders: Helen (product), Marcus (engineering), Wen (ranking code), Sofia (design and interviews), Ravi (data, re-ran the numbers) and Nadia (support). All six signed off. Main changes from v1: thin cover reframed from a code rule to list length; trust and tickets merged; travel estimates and the weight change merged; visibility and fewer-callouts added; release-week misses corrected from 18% to 29% (37 of 126, 12–16 Aug).</p>
+    <p><b>Changed after sign-off:</b> pings failing to reach phones went from 2×5 = 10 to <b>4×5 = 20</b>, reworded from "pings arrive late." New evidence: turn-downs show pings aren't late across the board, but misses only began bunching across responders after 4.2 (0 of 22 nearby pings missed before; 19 of 79 since 17 Aug, vs 13% otherwise). The stakeholders haven't seen this change.</p>
+    <p><b>v3, after modelling and testing:</b> "Miss = no" raised from 12 to 20 (5×4), because a ranking rebuilt from the code reproduces the four losing their home areas and freezing scores removes it. Delivery kept at 20 but reworded to "pings fail to arrive," after tests showed everyday misses look like slow yeses and burst misses look like non-arrival. Added "something specific to the four's phones" (9, untested) and "outside responders cover the four's areas" (side effect, 15). Thin cover corrected to 14 of 15 areas. None of v3 has been reviewed by the stakeholders.</p>
+  </div>
+</section>
+
+<script>
+{
+  const TIERS = {
+    t: { id: 'triggers', name: 'Triggers', blurb: 'What changed on 12 August that set it off.' },
+    a: { id: 'amplifiers', name: 'Amplifiers', blurb: 'What turned misses into unanswered callouts and lasting damage.' },
+    s: { id: 'effects', name: 'Side effects', blurb: 'Observed outcomes. Scored for harm, not counted as separate causes.' },
+    p: { id: 'process', name: 'How we work, and open questions', blurb: 'Why it ran for weeks without anyone catching it.' }
+  };
+  const H = [
+    { k: 't', id: 'window', name: 'The cut to 60 seconds triggered the misses', L: 5, I: 5,
+      claim: 'Cutting the window from 90s to 60s is the trigger for the rise in misses. It is too short for some responders, likely because saying yes takes longer than saying no.',
+      lr: 'The change is certain and misses jumped the same day, for everyone. Not yet proven to cause it: no answer-time data.', ir: 'Missed pings account for the whole rise in unanswered callouts.',
+      for: ['Missed pings 2% → 29% on 12–16 Aug (37 of 126, vs about 4 a week before).', 'Other 12 responders: 2.1% → 11.9%, still high in September.', 'Turn-downs take 6–40s (median 22s), so the window doesn\'t cut off people saying no. It only bites if a yes takes longer.', 'Unanswered callouts involving a miss: 3 → 27.'],
+      against: ['No answer times, so we can\'t see how many takes used to land between 60s and 90s.', 'Interviews describe responders already moving to answer (2 clear accounts, 1 weak), not timings.'],
+      model: 'Home-area pings (same kind of job before and after): misses came out of takes, while turn-downs held at 6.9% → 7.7%. That\'s what slow yeses predict; pings failing to arrive would have cut turn-downs too. The revert model says 90 seconds wins back a quarter to three quarters of the lost coverage.',
+      test: ['Ravi: answer times before 12 Aug. What share came after 60s?', 'Ask a few responders how long it takes to get to a yes.'],
+      fix: ['Two-week test of 75–90s, weights kept, one change at a time.'] },
+    { k: 't', id: 'delivery', name: 'Pings fail to arrive', L: 4, I: 5,
+      claim: 'Some pings never reach the phone: in bursts that hit several responders at once, and possibly on the four\'s own phones. Up to about half of misses since 12 Aug, and it limits every other fix: no window length helps a ping that never arrives.',
+      lr: 'Raised from 2 after review: misses only began bunching after 4.2, and turn-downs vanish during bursts. Unconfirmed without delivery logs.', ir: 'Bursts are about 30% of misses (33 of 110); with the four\'s isolated misses, up to about half. It caps both the revert and the reset.',
+      for: ['Before 4.2, 0 of 22 pings sent within 30 min of another responder\'s miss were missed. Since 17 Aug: 19 of 79 (24%), vs 13% for other pings.', 'A shorter window alone would raise misses person by person, not make several responders miss in the same half hour.', '21 Aug: 6 misses across 5 callouts in 32 minutes.', '5 tickets from 4 handlers: phone "buzzed… unlocked… gone."', '4.2 shipped a fix for "duplicate push notification when a ping is sent again."'],
+      against: ['Turn-downs stayed 6–40s from send time, so pings that arrive aren\'t late across the board.', 'Ironvale\'s handler reported late alerts on older phones on 4 Aug, before 4.2 (ticket 3040).', 'Small "before" sample (22 pings). What the push fix changed isn\'t written down.', 'The 60s clock starts after push_to_device() returns (offer.py:41); what that waits for is a blank stub in our copy.'],
+      test: ['Delivery logs: sent vs shown, before and after 12 Aug. Do missed pings line up with pings never shown?', 'Wen: what the duplicate-push fix changed, and whether a lost first push is retried.'],
+      model: 'During bursts, turn-downs drop more than takes (19% → 13% of pings): people who\'d say no aren\'t answering either, which fits pings never arriving. At normal times the mix fits slow yeses instead, so delivery is a burst problem more than an everyday one. Late (but arriving) pings are partly fixed by 90 seconds; pings that never arrive are not.',
+      fix: ['If new breakage: fix the push layer.', 'Start the clock when the phone shows the ping.', 'The 90-second test doubles as a delivery test: misses left above the old 2.4% are mostly pings that never arrived.'] },
+    { k: 't', id: 'four-phones', name: 'Something specific to the four\'s phones or accounts (new)', L: 3, I: 3,
+      claim: 'The four miss most pings even when nobody else is missing, and even five minutes from home. Something about their phones, accounts or habits, not distance or a shared outage.',
+      lr: 'The pattern is clear; the cause is untested.', ir: 'Decides whether resetting the four will hold.',
+      for: ['Since 17 Aug: 25 pings, 2 taken, 16 missed, including 11 of 17 in their own area.', 'At quiet times (no one else missing) they miss 11 of 18 (61%); everyone else 11%.'],
+      against: ['Only 25 pings; they may have stopped watching for pings that rarely come.'],
+      test: ['Delivery logs for these four phones since 12 Aug.', 'Test ping with each handler: Dot, Linda Pruitt, Desmond Okafor, Kip.'],
+      fix: ['If pings aren\'t arriving: fix delivery first, then reset.', 'If they arrive but go unanswered: talk to the handlers; the reset still helps.'] },
+    { k: 'a', id: 'one-ping', name: 'Thin cover: often nobody after the first person', L: 4, I: 5,
+      claim: 'About 1 in 5 times a ping isn\'t taken, nobody else is asked, whether it was missed or turned down. 14 of 15 areas have one home responder, so a single miss can leave the callout unanswered.',
+      lr: 'The pattern is clear in the data; the size of the free list is not.', ir: 'This is what turns a miss into an unanswered callout. It\'s why even the best revert scenario stops at about 7%, not 5.5%.',
+      for: ['Callouts whose first ping wasn\'t taken ended there 18% of the time before 4.2 (42 of 236), 22% after (40 of 183).', '14 of 15 areas have one home responder (only Eastgate has two).', 'Pings outside the responder\'s home area: 17% (186 of 1,085) → 39% (241 of 611).', 'Old pattern: 42 of 48 unanswered callouts before 4.2 also got one ping.'],
+      against: ['The code only stops on a take or an empty list (offer.py:25–31). Who is "free" comes from available_for(), a stub: Wen to confirm.'],
+      test: ['Wen: how many people are on the free list per callout?', 'Check availability for the three worst areas.'],
+      fix: ['Alert the handler when the only person pinged misses. Re-ping only after Wen checks resends.', 'Backup cover in thin areas.'] },
+    { k: 'a', id: 'visibility', name: 'Nobody can see the clock or a miss', L: 4, I: 4,
+      claim: 'Responders can\'t see how much time is left, and handlers aren\'t told when a ping is missed. (Sofia\'s interview finding.)',
+      lr: 'Consistent across the interviews; the phone app isn\'t in our code.', ir: 'Slows every response and hides the problem.',
+      for: ['Handlers learn about misses from the responder, often late (Ambrose, Dot).', 'Nothing on the console explains a miss.'],
+      against: ['Four handler interviews; no responders interviewed.'],
+      test: ['Watch a few responders answer a test ping.'],
+      fix: ['Countdown on the phone.', 'Alert the handler on a miss.'] },
+    { k: 'a', id: 'penalty', name: 'A miss counts as "no," with no recovery', L: 5, I: 4,
+      claim: 'A miss is recorded as a decline, and scores don\'t drift back. Responders who missed several pings early in 4.2 sank down the list.',
+      lr: 'Raised from 4: a ranking rebuilt from the code reproduces the four losing their home areas, and freezing scores makes it vanish.', ir: 'The whole story for the four and for outside responders covering their areas; a small share of unanswered callouts.',
+      for: ['A miss costs 0.12, a take earns 0.08: a responder must take about 60% to hold level (history.py, config.py).', 'No recovery: deliberate design, with a 2019 TODO left open.', 'Early 4.2 misses vs later drop: r = −0.84, consistent with the rule (small sample, partly built in).', 'The four: 11–14 pings a week → 0.5–1.5.'],
+      against: ['Scores are in memory in our copy; production storage: Wen to confirm. Score drops are estimates.', 'Only 3 of 19 unanswered-after-a-miss callouts since 17 Aug involve the four.'],
+      model: 'Rebuilt ranking, all 1,319 callouts: home-area first pings for the four 63% before 4.2 → near 0 after (model 8 vs actual 14 since 17 Aug). Scores frozen: they keep 100%. 4.1 weights: worse, so the weight change softened it. Miss cost 0.04: three of four keep their areas. Next 3 weeks: reset + gentler rule gets them back to about 60%, but only 14% if their misses continue.',
+      test: ['Read the four\'s live scores in production.'],
+      fix: ['Reset the four plus a gentler rule (miss costs less, scores ease back toward 0.5). All gated on Supply and Wen, and on the four\'s misses being explained first.'] },
+    { k: 'a', id: 'travel', name: 'Wrong travel estimates, made costlier by 4.2', L: 3, I: 3,
+      claim: 'Some estimates are badly off, so nearby responders score zero on distance and sink down the list. 4.2\'s higher distance weight makes that cost more.',
+      lr: 'The errors are certain; how much they change who gets pinged is not.', ir: 'They sit on the worst areas.',
+      for: ['Sgt. Falkirk: estimated 50 min to Southport (really 8), 32 to Riverside (really 5).', 'Vesper: about 38 min estimated vs about 6 real. Her error now costs 0.43 of score, up from 0.32.'],
+      against: ['Nobody is removed for distance (routing.py); with one person on the list, the order doesn\'t matter.', 'The weight change itself was a win: far-away-ping tickets stopped.'],
+      test: ['Re-rank August callouts with real travel times.'],
+      fix: ['Correct the worst estimates; flag ones far from real trips.'] },
+    { k: 's', id: 'areas', name: 'Three areas lose their only answer', L: 4, I: 5,
+      claim: 'Riverside, Southport and Kingsbridge go unanswered 21–26% of the time, against about 5% before.',
+      lr: 'Observed, but small numbers and picked after looking.', ir: 'Worst coverage harm on the page.',
+      for: ['6 of 23, 9 of 40 and 6 of 28 unanswered.', 'Their main responders miss far more: Ironvale 2% → 18%, Sgt. Falkirk 3% → 15%, Stormwrack 0% → 14%.', 'Handler reports: tickets 3055, 3056 (Falkirk), 3060, 3073 (Ironvale), 3085 (Stormwrack).'],
+      against: ['Eastgate also doubled (5% → 10.5%).', 'None of the three responders are in the four, so this is invisible if you only watch the four.'],
+      test: ['Unanswered share per area, weekly, with counts.'],
+      fix: ['Comes from the trigger and amplifier fixes, plus backup cover.'] },
+    { k: 's', id: 'four', name: 'Four responders starved of work', L: 5, I: 4,
+      claim: 'Vesper, Farlight, The Undertow and Meteor Mite barely get pinged.',
+      lr: 'Observed in ping counts.', ir: 'Lost work for them; revenue risk for us (billing is per active responder).',
+      for: ['11–14 pings a week before, 0.5–1.5 after.', 'Dot (Vesper) and Kip (Meteor Mite) describe quiet spells without knowing why.'],
+      against: ['Tickets never mention Vesper or Meteor Mite.', 'The 30 "quiet" tickets are about Farlight, The Undertow, Corporal Ashgrove and Halfmoon. Ashgrove and Halfmoon still got 29 and 33 pings after 4.2 (about 20% fewer a week), so ping counts don\'t show them starved. Reason unexplained.'],
+      test: ['Weekly pings per responder. Ask Ashgrove\'s and Halfmoon\'s handlers what they see.'],
+      fix: ['Reset the four once gated; tell their handlers.'] },
+    { k: 's', id: 'takeover', name: 'Outside responders cover the four\'s areas', L: 5, I: 3,
+      claim: 'Old Town, Uptown, Harborside and Eastgate callouts now go first to responders from other areas.',
+      lr: 'Observed.', ir: 'Longer real trips to those callouts, which no metric tracks, and extra load on others.',
+      for: ['First pings to the home responder since 17 Aug: Vesper 5 of 34 (was 85%), Farlight 1 of 27 (75%), The Undertow 5 of 28 (79%), Meteor Mite 3 of 48 (36%).', 'Pings outside the responder\'s home area: 17% → 39%.', 'The Gale now gets 39 of 48 Eastgate first pings.'],
+      against: ['Midtown (Nightwell) unchanged at about 63%, so it isn\'t every area.'],
+      test: ['Home-responder share of first pings per area, weekly.'],
+      fix: ['Comes from fixing the score rule for the four.'] },
+    { k: 's', id: 'gale', name: 'Overload on The Gale', L: 3, I: 2,
+      claim: 'Work the four lost went to others; The Gale now gets about 20 pings a week.',
+      lr: 'One handler\'s account plus ping counts.', ir: 'Burnout and future turn-downs.',
+      for: ['Kip describes The Gale as overloaded.'], against: ['Tickets don\'t mention overload; their silence isn\'t evidence.'],
+      test: ['Pings per responder per week, top 5.'], fix: ['Cap weekly pings, or spread them as scores recover.'] },
+    { k: 'p', id: 'metric', name: 'The headline number hides it', L: 5, I: 4,
+      claim: 'Taken share is back to about 73%, which looks like recovery, while unanswered callouts stay doubled.',
+      lr: 'Certain.', ir: 'It\'s why the "seasonal, will recover" view looked right.',
+      for: ['Taken share 77% → 54% → 73%.', 'Partly because the worst-hit responders are barely asked, partly because turn-downs fell (about 21% → 14.5% in the last week).'], against: ['None.'],
+      test: ['Put missed and unanswered share next to taken share.'], fix: ['Weekly set of taken, missed and unanswered share, with counts. Ravi to add unanswered share to the official numbers.'] },
+    { k: 'p', id: 'reply', name: 'No reply loop', L: 5, I: 3,
+      claim: 'Handlers can\'t see misses, and the 45 related tickets have no recorded reply or owner.',
+      lr: 'Certain for the tickets.', ir: 'Doesn\'t cause misses, but slows detection and every fix.',
+      for: ['About 8 tickets a week → about 28; no reply recorded on any of the 45.', 'Handlers of the quiet responders can\'t see why and absorb it (Dot, Kip). Ambrose and Dot hear about misses from the responder, not the console.'],
+      against: ['Ticket volume did flag a problem (3x normal).'],
+      test: ['Track open ticket age.'], fix: ['Named owner and date for replies; Support tags; the handler message under Actions.'] },
+    { k: 'p', id: 'logs', name: 'No logs to see it happen (in our copy)', L: 5, I: 3,
+      claim: 'Delivery times, answer times and score history aren\'t anywhere we can read them.',
+      lr: 'Certain for what we have.', ir: 'Every top hypothesis waits on this.',
+      for: ['Scores in program memory (history.py:17). Phone functions blank in our copy.'], against: ['Production may keep more: Wen and Marcus to confirm.'],
+      test: ['Ask Marcus what\'s logged today.'], fix: ['Log sent, shown and answered times, and score changes.'] },
+    { k: 'p', id: 'owner', name: 'The release had no named watch', L: 3, I: 3,
+      claim: 'The people who could have caught it weren\'t there. (A judgment, not data.)',
+      lr: 'Clear from dates; effect on the outcome is a judgment.', ir: 'Let the problem run for weeks.',
+      for: ['Wen away 14–24 Aug. Priya left 21 Aug. Marcus\'s 14 Aug question has no recorded answer. Availability Confidence slipped with no reason written.'], against: ['Marcus planned a regroup; it may simply be overdue.'],
+      test: ['None needed.'], fix: ['A named owner and a two-week watch list for every release.'] },
+    { k: 'p', id: 'volume', name: 'Fewer callouts raised (open)', L: 2, I: 3,
+      claim: 'Callouts fell about 12% after 4.2. That could be the season, or handlers giving up on the system.',
+      lr: 'The drop is real; the reason is untested.', ir: 'Changes every rate on this page.',
+      for: ['About 140 callouts a week before 12 Aug, 110–127 after.'], against: ['No last-August baseline.'],
+      test: ['Ravi: last August\'s callout volume.'], fix: ['Depends on the cause.'] }
+  ];
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const col = { t: 'var(--t)', a: 'var(--a)', s: 'var(--s)', p: 'var(--p)' };
+  const dots = (n) => '<span class="dots">' + [1, 2, 3, 4, 5].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('') + '</span>';
+  const ranked = H.filter((h) => h.k !== 's').map((h) => ({ ...h, s: h.L * h.I })).sort((x, y) => y.s - x.s);
+  const fx = H.filter((h) => h.k === 's').map((h) => ({ ...h, s: h.L * h.I }));
+  document.getElementById('bars').innerHTML = [...ranked, ...fx].map((h) => `<div class="bar"><a href="#${h.id}">${esc(h.name)}</a><div class="tr"><i style="width:${h.s * 4}%;background:${col[h.k]}"></i></div><b>${h.s}</b></div>`).join('');
+  const li = (a) => '<ul>' + a.map((x) => `<li>${esc(x)}</li>`).join('') + '</ul>';
+  document.getElementById('tiers').innerHTML = Object.entries(TIERS).map(([k, t]) => {
+    const list = H.filter((h) => h.k === k).map((h) => ({ ...h, s: h.L * h.I })).sort((x, y) => y.s - x.s);
+    return `<div class="tier" id="${t.id}"><div class="thead"><h2 style="margin:0;color:${col[k]}">${t.name}</h2><p>${t.blurb}</p></div><div class="cards">` + list.map((h) => `
+      <article class="card" id="${h.id}" style="border-left-color:${col[k]}">
+        <h3>${esc(h.name)}</h3>
+        <div class="sc"><b>${h.s}</b><span>Likelihood ${dots(h.L)}</span><span>Impact ${dots(h.I)}</span></div>
+        <p class="claim">${esc(h.claim)}</p>
+        <div class="grid4">
+          <div><h4>For</h4>${li(h.for)}</div>
+          <div><h4>Against or unknown</h4>${li(h.against)}</div>
+          <div><h4>How to test</h4>${li(h.test)}</div>
+          <div><h4>Fix if true</h4>${li(h.fix)}</div>
+        </div>
+        ${h.model ? `<p class="mdl"><b>Modelled or tested:</b> ${esc(h.model)}</p>` : ''}
+        <p class="note" style="grid-column:1/-1;margin:6px 0 0"><b>Why ${h.L}:</b> ${esc(h.lr)} <b>Why ${h.I}:</b> ${esc(h.ir)}</p>
+      </article>`).join('') + '</div></div>';
+  }).join('<div style="height:34px"></div>');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Missed pings: responder or delivery?</title>
+<meta name="claude:search" content="A one-page brief on why responders' pings were missed after a dispatch software release, written as a request to engineering. It has a TL;DR, executive summary, key takeaways, a verdict table of explanations, a timeline of one afternoon and a list of asks and next steps. Navy title band with magenta highlights; reads like an incident review or engineering request memo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE a one-page request to engineering: what we found, what we think, what we need from you
+   COLOUR white panels, oxford blue band, magenta for the lead, blue for evidence; night #070f26
+   TYPE Red Hat Display 700 + Red Hat Text */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0d1530,#e9edf7);--mute:light-dark(#4d5672,#a3acc6);--band:#0b1f4b;--acc:light-dark(#e0115f,#ff4d8d);--sup:light-dark(#3d63c9,#7d9bf0);--ok:light-dark(#0f8a5f,#4fd1a1);--amb:light-dark(#b87500,#f5c04a);--line:light-dark(#dde2ee,#1e2a4d);--panel:light-dark(#f4f6fb,#0d1838)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,46px)}
+h2{font-size:clamp(21px,2.4vw,26px);margin-bottom:14px}
+h3{font-size:17px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:74ch}
+.band{padding-block:clamp(26px,3.6vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.top{background:var(--band);color:#fff}
+.kick{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#b9c4e4;margin-bottom:10px}
+.ans{font-size:clamp(17px,1.8vw,20px);color:#dfe5f5;margin-top:14px;max-width:82ch}
+.lede{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,52px);margin-top:24px;align-items:start}
+.tldr{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:16px 20px}
+.tldr h3{color:#fff}
+.tldr ul{margin:0;padding-left:20px}.tldr li{margin:6px 0}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.fig1{border-top:2px solid rgba(255,255,255,.35);padding-top:10px}
+.fig1 b{display:block;font:700 clamp(28px,3.4vw,40px)/1 "Red Hat Display",sans-serif;white-space:nowrap}
+.fig1 span{font-size:14px;color:#d5dcf0}
+.fig1.hot b{color:#ff6b9d}
+.alt{background:var(--panel)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,48px)}
+.take{counter-reset:t;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.take li{counter-increment:t;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px 14px 54px;position:relative;font-size:15px}
+.take li:before{content:counter(t);position:absolute;left:14px;top:14px;width:28px;height:28px;border-radius:50%;background:var(--sup);color:#fff;font:700 15px/28px "Red Hat Display",sans-serif;text-align:center}
+.take li.lead:before{background:var(--acc)}
+.take b{display:block;font-family:"Red Hat Display",sans-serif;font-size:16px;margin-bottom:3px}
+.scroll{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top;font-size:15px}
+.tbl th{font-size:13px;color:var(--mute);font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+.lvl{font-size:13px;font-weight:700;padding:2px 9px;border-radius:20px;color:#fff;white-space:nowrap;display:inline-block}
+.strong{background:var(--acc)}.real{background:var(--amb);color:#1a1200}.weak{background:var(--mute)}
+.bars{display:grid;gap:10px;margin-top:6px}
+.bar{display:grid;grid-template-columns:170px minmax(0,1fr) 52px;gap:10px;align-items:center;font-size:14px}
+.bar .t{height:18px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--sup)}
+.bar .t i.m{background:var(--acc)}
+.bar b{font-variant-numeric:tabular-nums;text-align:right}
+.quote{border-left:4px solid var(--acc);padding:6px 0 6px 14px;margin:0 0 14px;font-size:17px}
+.quote span{display:block;font-size:13px;color:var(--mute);margin-top:4px}
+.tl{list-style:none;margin:0;padding:0;font-size:14px}
+.tl li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.tl .x{color:var(--acc);font-weight:700}.tl .o{color:var(--ok);font-weight:700}
+.note{font-size:14px;color:var(--mute)}
+.ask td:first-child{font-weight:700;white-space:nowrap}
+ul.clean{margin:0;padding-left:20px}ul.clean li{margin:6px 0}
+a{color:var(--sup)}
+@media(max-width:900px){.lede,.cols,.take{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:120px minmax(0,1fr) 46px}}
+@media(max-width:640px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute)}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <div class="wrap">
+    <div class="kick">Rook Dispatch · 4.2 follow-up · for Wen Li and Marcus Oyelaran</div>
+    <h1>Missed pings: the responder, or the delivery?</h1>
+    <p class="ans">Probably the delivery, made worse by the 60-second window. Handlers keep describing pings that vanish within seconds of the buzz, which a full minute on the screen can't explain. We can't confirm it without the delivery logs, so this page is a request for them.</p>
+    <div class="lede">
+      <div class="tldr">
+        <h3>TL;DR</h3>
+        <ul>
+          <li><b>The leading lead is late delivery.</b> Pings may reach phones with only seconds of the window left. That would be logged as "missed" and counted as a "no."</li>
+          <li><b>It isn't careless responders.</b> The same complaint comes from 11 handlers about 11 responders, including steady ones. The four who went quiet almost never missed before 4.2.</li>
+          <li><b>It isn't pings going to handlers.</b> Every account has the responder's own phone buzzing.</li>
+          <li><b>We need 4 things from engineering</b> (below). Two fixes shouldn't wait for them.</li>
+        </ul>
+      </div>
+      <div class="figs">
+        <div class="fig1 hot"><b>17 of 31</b><span>pings the four quiet responders missed 12–16 Aug, against 20 of 95 for everyone else</span></div>
+        <div class="fig1 hot"><b>64%</b><span>of the four's pings missed since 17 Aug, against about 3% before 4.2</span></div>
+        <div class="fig1"><b>6</b><span>misses in 32 minutes on 21 Aug, across 5 responders and 5 callouts</span></div>
+        <div class="fig1"><b>5</b><span>tickets from 4 handlers say the phone "buzzed… unlocked… gone"</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap cols">
+    <div>
+      <h2>Executive summary</h2>
+      <p>In the code, a ping is "missed" whenever no answer gets back before the 60 seconds run out. The system never checks why, and it counts a miss the same as a turn-down. So a ping that reached a phone late, or never, costs the responder exactly as much as ignoring it.</p>
+      <p>We tested every explanation the data allows. Distance, home area, time of day and being busy on another job don't explain the misses. What does fit is a delivery delay: handlers say the ping disappeared while their responder was unlocking the phone, which takes seconds, not a minute. Misses also bunch together in time across unrelated responders, which looks more like a system slowdown than individual habits.</p>
+      <p>4.2 shipped two changes on the same day that both affect this: a shorter answer window (90 to 60 seconds) and a fix to how pings are pushed to phones. The data can't separate them. The delivery logs can.</p>
+    </div>
+    <div>
+      <h2>Ruled out with the data we have</h2>
+      <table class="tbl">
+        <thead><tr><th>Check</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>Far-away jobs</td><td>No. All 17 release-week misses were 5 to ~14 minutes away. Within 5 minutes, the four missed 56% (others 8%).</td></tr>
+          <tr><td>Away from home area</td><td>No. In their own area the four went from under 1% missed to 53%.</td></tr>
+          <tr><td>Time of day</td><td>No. Half or more missed at every time of day.</td></tr>
+          <tr><td>Already on a job</td><td>No. None of the 17 came within 90 minutes of a job they'd taken.</td></tr>
+          <tr><td>Missed before 4.2 went live</td><td>No. Zero misses on 10–11 Aug, all 17 from 12 Aug.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Key takeaways</h2>
+    <ol class="take">
+      <li class="lead"><b>Pings may be arriving late</b>"Phone buzzed, by the time I unlocked it, gone" appears in tickets for Stormwrack, Cindermark (twice), Ironvale and Nightwell. Unlocking takes seconds. If the ping had a full minute on screen, it wouldn't vanish that fast.</li>
+      <li class="lead"><b>Misses bunch together across responders</b>Since 17 Aug, a ping sent within 30 minutes of someone else's miss was missed 30% of the time, against 17% near an answered ping. That's the signature of short system-wide slowdowns.</li>
+      <li><b>21 August, 16:37–17:09 is the clearest case</b>Six misses across five responders. Two handlers filed "buzzed, unlocked, gone" tickets about that same afternoon. It's the first window to pull logs for.</li>
+      <li><b>The push fix touches exactly this path</b>4.2 fixed "duplicate push notification when a ping is sent again." Nothing written says how, or what happens now when a first push is slow or lost. Push delivery was already shaky: Ironvale's handler reported late or missing notifications on 4 Aug.</li>
+      <li><b>It hits everyone; it sank four</b>Captain Vantage and Sgt. Bulwark also lost pings mid-answer, but kept getting pinged and recovered. The four lost more in release week, dropped in the ranking, and now miss most of the few pings they get. Since 17 Aug, Sgt. Bulwark missed about 16%; the four missed 64%.</li>
+      <li><b>Responder habits matter, but they didn't change</b>Vesper's phone often sits downstairs while he's upstairs (Aunt Dot). That race worked at 90 seconds and fails at 60. It explains part of Vesper's misses, not the pattern across the city.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap cols">
+    <div>
+      <h2>Which explanation holds up</h2>
+      <div class="scroll">
+      <table class="tbl stack">
+        <thead><tr><th>Explanation</th><th>Verdict</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Explanation">Pings arriving late, using up the 60 seconds</td><td data-l="Verdict"><span class="lvl strong">Strongest lead</span></td><td data-l="Why">Seconds-long "buzz to gone" stories, misses bunching in time, two push changes in two releases. Needs logs to confirm.</td></tr>
+          <tr><td data-l="Explanation">60-second window too short for real life</td><td data-l="Verdict"><span class="lvl real">Real</span></td><td data-l="Why">Misses jumped exactly on 12 Aug. "One boot on", "down the stairs" stories. Fixable now.</td></tr>
+          <tr><td data-l="Explanation">Phone not on the responder</td><td data-l="Verdict"><span class="lvl real">Real, limited</span></td><td data-l="Why">True for Vesper, but unchanged since before 4.2.</td></tr>
+          <tr><td data-l="Explanation">Pings sent to the handler instead</td><td data-l="Verdict"><span class="lvl weak">Weak</span></td><td data-l="Why">Every account has the responder's phone buzzing. Handlers can't take jobs. Shared sign-ins still worth checking.</td></tr>
+          <tr><td data-l="Explanation">Responders being careless</td><td data-l="Verdict"><span class="lvl weak">Weak</span></td><td data-l="Why">Same complaint from 11 handlers; the four missed about 3% before 4.2.</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+    <div>
+      <h2>Misses travel in groups</h2>
+      <p class="note">Share of other responders' pings (on other callouts, within 30 minutes) that were also missed</p>
+      <div class="bars" role="img" aria-label="Since 17 August, pings near a miss were missed 30 percent of the time against 17 percent near an answered ping. In release week the gap was small: 31 against 27 percent.">
+        <div class="bar"><span>17 Aug – 6 Sep, near a miss</span><span class="t"><i class="m" style="width:60.4%"></i></span><b>30%</b></div>
+        <div class="bar"><span>near an answered ping</span><span class="t"><i style="width:34.8%"></i></span><b>17%</b></div>
+        <div class="bar"><span>12–16 Aug, near a miss</span><span class="t"><i class="m" style="width:62.8%"></i></span><b>31%</b></div>
+        <div class="bar"><span>near an answered ping</span><span class="t"><i style="width:54.2%"></i></span><b>27%</b></div>
+      </div>
+      <h3 style="margin-top:24px">21 August, late afternoon</h3>
+      <ul class="tl">
+        <li><span>16:37</span><span>Cindermark, Riverside</span><span class="x">missed</span></li>
+        <li><span>16:38</span><span>Ironvale, same callout</span><span class="o">taken</span></li>
+        <li><span>16:44</span><span>Sgt. Falkirk, Kingsbridge</span><span class="x">missed</span></li>
+        <li><span>16:45</span><span>The Undertow, Harborside</span><span class="x">missed</span></li>
+        <li><span>16:46</span><span>Stormwrack, same callout</span><span class="x">missed</span></li>
+        <li><span>16:49</span><span>Stormwrack, Southport</span><span class="x">missed</span></li>
+        <li><span>17:09</span><span>Sgt. Bulwark, Eastgate</span><span class="x">missed</span></li>
+      </ul>
+      <p class="note" style="margin-top:8px">Some pings in between were taken, so it wasn't a full outage. That evening and the next morning, Stormwrack's and Cindermark's handlers filed "buzzed, unlocked, gone" tickets about this afternoon.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Actionable insights</h2>
+    <div class="cols">
+      <div>
+        <h3>What we need from engineering</h3>
+        <table class="tbl ask stack">
+          <thead><tr><th>Ask</th><th>What it settles</th><th>Who</th></tr></thead>
+          <tbody>
+            <tr><td data-l="Ask">1. Sent vs. arrived</td><td data-l="What it settles">For the 17 release-week misses, 21 Aug 16:30–17:15, and Farlight 28 Aug 19:28 / The Undertow 5 Sep 15:17: when each ping was sent, when it reached the phone, when it was pulled back. Late arrival = delivery problem.</td><td data-l="Who">Wen</td></tr>
+            <tr><td data-l="Ask">2. The push fix</td><td data-l="What it settles">What it changed, when a ping gets re-sent, and whether a slow or lost first push can now go unsent.</td><td data-l="Who">Wen</td></tr>
+            <tr><td data-l="Ask">3. Signed-in devices</td><td data-l="What it settles">Every device signed in to the four responders' accounts, and whose. Rules out shared logins.</td><td data-l="Who">Wen / Marcus</td></tr>
+            <tr><td data-l="Ask">4. Live test</td><td data-l="What it settles">Test pings to the four and to Sgt. Bulwark, with responder and handler noting which device buzzes and when.</td><td data-l="Who">Marcus, Nadia</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <h3>What we can do without waiting</h3>
+        <ul class="clean">
+          <li><b>Stop counting a miss as a "no."</b> A miss may be our fault, not theirs. This is the single change that stops a bad week from becoming permanent.</li>
+          <li><b>Restore the four's scores to neutral.</b> They've been penalised for misses we can't yet say were theirs.</li>
+          <li><b>Test a 75-second window.</b> Gives late pings room while we investigate.</li>
+          <li><b>Reply to the open tickets.</b> 45 tickets about quiet or vanishing pings have had no answer. A holding reply costs little and repairs trust.</li>
+          <li><b>Start logging delivery time per ping.</b> So the next question like this can be answered from the data.</li>
+        </ul>
+        <h3 style="margin-top:20px">If the logs show…</h3>
+        <ul class="clean">
+          <li><b>Pings arriving late or not at all:</b> it's a system problem; the four were penalised for pings they never had a fair chance at. Fix delivery first.</li>
+          <li><b>Pings arriving on time, unanswered:</b> it's the window plus habits. The 75-second test and the miss rule carry the fix.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>What the data can't show</h2>
+    <p>The pings table records only when a ping was sent and how it ended. It doesn't show delivery time, device, app version, signal or battery, how long the ping stayed on screen, the ranked list for each callout, or anyone's score over time. Ticket wording is handlers' memory, not a measurement.</p>
+    <p class="note">Sources: rook.pings, rook.callouts, rook.support_tickets, rook.travel_times; dispatch-routing code (offer.py, history.py, routing.py, config.py) and changelog; wiki release pages 4.1 and 4.2; Sofia's handler interviews (2–5 Sep). Related pages: <a href="https://claude.ai/artifact/JZQqs7GFiSNiN8GPD4iUVw">Dispatch after 4.2</a>, <a href="https://claude.ai/artifact/SXgDbJFtYBxpVkHhZj3cxG">Stress test</a>, <a href="https://claude.ai/artifact/QL2BojpPCksPxGJ5oww7Ru">Responder journeys</a>, <a href="https://claude.ai/artifact/WWRpBQLGTMAqYD6Ch3Kyx4">Strategy doc</a>.</p>
+  </div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dispatch routing code tour</title>
+<meta name="claude:search" content="A plain-language tour of a small dispatch routing codebase: how a job becomes a phone alert, file by file, with what changed in release 4.2 marked. Includes a route-map diagram of the loop, a before-and-after table of settings, and a calculator that shows who gets asked first under the old and new settings. Navy band, magenta for changes; reads like a guided code walkthrough or onboarding map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE an onboarding walkthrough for a non-engineer: calm, exact, every claim tied to a file and line
+   IDEA a transit route map: a callout travels stop to stop through the code and loops back
+   PICTURE the loop drawn as a line with five stations; 4.2 changes stamped magenta on the stations they touched
+   COLOUR AND TYPE white, oxford blue band, blue line for the route, magenta for 4.2, amber for old rules that bite; Red Hat Display/Text/Mono
+   LAYOUT band with answer and figures; route map; stations file by file; change table; calculator; open questions */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0d1530,#e9edf7);--mute:light-dark(#4d5672,#a3acc6);--band:#0b1f4b;--acc:light-dark(#e0115f,#ff4d8d);--sup:light-dark(#3d63c9,#7d9bf0);--amb:light-dark(#b87500,#f5c04a);--ok:light-dark(#0f8a5f,#4fd1a1);--line:light-dark(#dde2ee,#1e2a4d);--panel:light-dark(#f4f6fb,#0d1838);--code:light-dark(#eef1f8,#111c3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px)}h2{font-size:clamp(21px,2.4vw,27px);margin-bottom:12px}h3{font-size:18px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:72ch}
+code,pre{font-family:"Red Hat Mono",ui-monospace,monospace;font-size:14px}
+pre{background:var(--code);border-radius:8px;padding:12px 14px;margin:10px 0;overflow-x:auto;line-height:1.5}
+pre .c{color:var(--acc);font-weight:500}pre .o{color:var(--amb);font-weight:500}pre .n{color:var(--mute)}
+.band{padding:clamp(26px,3.6vw,52px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.top{background:var(--band);color:#fff}
+.kick{font-size:13px;color:#b9c4e4;margin-bottom:10px}
+.ans{font-size:clamp(17px,1.8vw,20px);color:#dfe5f5;margin-top:14px;max-width:82ch}
+.lede{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,52px);margin-top:24px;align-items:start}
+.tldr{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:16px 20px}
+.tldr ul{margin:0;padding-left:20px}.tldr li{margin:6px 0}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.fig1{border-top:2px solid rgba(255,255,255,.35);padding-top:10px}
+.fig1 b{display:block;font:700 clamp(30px,3.6vw,42px)/1 "Red Hat Display",sans-serif}
+.fig1 span{font-size:14px;color:#d5dcf0}.fig1.hot b{color:#ff6b9d}
+.map{position:relative;margin-top:8px}
+.map svg{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.alt{background:var(--panel)}
+.stops{display:grid;gap:18px}
+.stop{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr);gap:18px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:18px}
+.num{width:44px;height:44px;border-radius:50%;border:6px solid var(--sup);display:grid;place-items:center;font:700 16px "Red Hat Display",sans-serif;background:var(--bg)}
+.stop.chg .num{border-color:var(--acc)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:20px;margin:0 6px 6px 0;white-space:nowrap}
+.t42{background:var(--acc);color:#fff}.told{background:var(--amb);color:#1a1200}.tsame{background:var(--line);color:var(--ink)}
+.file{font-family:"Red Hat Mono",monospace;font-size:14px;color:var(--mute)}
+.why{font-size:15px;border-left:3px solid var(--sup);padding-left:12px;margin-top:8px}
+.stop.chg .why{border-color:var(--acc)}
+.scroll{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top;font-size:15px}
+.tbl th{font-size:13px;color:var(--mute);font-weight:500}
+.tbl td.v{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl .new{color:var(--acc);font-weight:700}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,48px)}
+.calc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px}
+.who{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px}
+.who.win{border:2px solid var(--ok)}
+.who h3{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.who h3 span{font-size:13px;font-weight:700;color:var(--ok)}
+label{display:block;font-size:14px;margin-top:10px}
+label b{float:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--sup);height:28px}
+select,button{font:inherit;font-size:15px;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 12px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--sup);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:44px;padding:8px 16px}
+.seg button[aria-pressed=true]{background:var(--band);color:#fff}
+.stack3{display:flex;height:22px;border-radius:4px;overflow:hidden;background:var(--line);margin-top:12px}
+.stack3 i{display:block;height:100%}
+.total{font:700 30px/1 "Red Hat Display",sans-serif;margin-top:10px;font-variant-numeric:tabular-nums}
+.parts{font-size:13px;color:var(--mute);margin-top:6px}
+.verdict{margin-top:16px;font-size:17px;background:var(--bg);border-left:4px solid var(--ok);padding:10px 14px;border-radius:4px}
+.note{font-size:14px;color:var(--mute)}
+ul.clean{margin:0;padding-left:20px}ul.clean li{margin:7px 0}
+a{color:var(--sup)}
+@media(max-width:900px){.lede,.cols,.calc{grid-template-columns:minmax(0,1fr)}.stop{grid-template-columns:44px minmax(0,1fr)}.stop>.code{grid-column:1/-1}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute)}}
+@media(prefers-reduced-motion:no-preference){.stack3 i{transition:width .3s ease}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <div class="wrap">
+    <div class="kick">Rook Dispatch · 00-rook/code/dispatch-routing · code tour for the PM</div>
+    <h1>How a callout becomes a ping, and what 4.2 changed</h1>
+    <p class="ans">The routing code is five small files. 4.2 changed three numbers in one of them and no logic. What made those three numbers hurt is a rule from 2019: a missed ping counts as a "no," and the score never recovers on its own.</p>
+    <div class="lede">
+      <div class="tldr">
+        <ul>
+          <li><b>The loop:</b> find who's free → rank them → ping the top one and wait → score the answer → next.</li>
+          <li><b>4.2 changed only settings</b> in <code>config.py</code>: answer window 90s → 60s, distance weight up, track-record weight down.</li>
+          <li><b>The rules that bite are older:</b> miss = "no" (<code>offer.py</code>, <code>history.py</code>), no score recovery (a 2019 TODO), travel time from 4.1.</li>
+          <li><b>Not in this code:</b> the 4.2 push fix and how pings reach the phone. Those parts are blank here.</li>
+        </ul>
+      </div>
+      <div class="figs">
+        <div class="fig1"><b>5</b><span>code files, 233 lines, plus a README and changelog</span></div>
+        <div class="fig1 hot"><b>3</b><span>numbers changed in 4.2, all in config.py</span></div>
+        <div class="fig1 hot"><b>0</b><span>lines of logic changed in 4.2 in this code</span></div>
+        <div class="fig1"><b>2019</b><span>year the "should scores recover?" question was left open</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <h2>The route a callout takes</h2>
+    <p>Every callout runs this loop. It goes down the ranked list one responder at a time until someone says yes or the list runs out. Settings in <code>config.py</code> feed two of the stops.</p>
+    <div class="map">
+      <svg viewBox="0 0 1000 300" role="img" aria-label="Route map: callout comes in, availability finds who is free, routing ranks them, offer pings the top responder and waits 60 seconds, history updates the score, and the loop returns to the next responder. config.py feeds routing and offer. 4.2 changes sit on routing and offer.">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--sup)"/></marker></defs>
+        <path d="M60 150 H880" stroke="var(--sup)" stroke-width="10" stroke-linecap="round" fill="none"/>
+        <path d="M880 150 C960 150 960 250 880 250 H520 C470 250 440 210 440 165" stroke="var(--sup)" stroke-width="6" stroke-dasharray="2 12" stroke-linecap="round" fill="none" marker-end="url(#ar)"/>
+        <text x="690" y="276" text-anchor="middle" font-size="15" fill="var(--mute)">not a yes → ask the next responder</text>
+        <rect x="380" y="18" width="240" height="44" rx="8" fill="var(--panel)" stroke="var(--acc)" stroke-width="2"/>
+        <text x="500" y="46" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)" font-family="Red Hat Mono, monospace">config.py</text>
+        <path d="M440 62 L440 128 M600 62 L640 128" stroke="var(--acc)" stroke-width="2.5" stroke-dasharray="5 4" fill="none"/>
+        <g font-family="Red Hat Display, sans-serif">
+          <circle cx="60" cy="150" r="22" fill="var(--bg)" stroke="var(--ink)" stroke-width="6"/>
+          <text x="60" y="200" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">Callout</text>
+          <text x="60" y="220" text-anchor="middle" font-size="14" fill="var(--mute)">comes in</text>
+          <circle cx="250" cy="150" r="22" fill="var(--bg)" stroke="var(--sup)" stroke-width="6"/>
+          <text x="250" y="115" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">1 Who's free</text>
+          <text x="250" y="200" text-anchor="middle" font-size="14" fill="var(--mute)">availability.py</text>
+          <circle cx="440" cy="150" r="22" fill="var(--bg)" stroke="var(--acc)" stroke-width="6"/>
+          <text x="412" y="196" text-anchor="end" font-size="17" font-weight="700" fill="var(--ink)">2 Rank</text>
+          <text x="412" y="216" text-anchor="end" font-size="14" fill="var(--mute)">routing.py</text>
+          <circle cx="660" cy="150" r="22" fill="var(--bg)" stroke="var(--acc)" stroke-width="6"/>
+          <text x="660" y="200" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">3 Ping and wait</text>
+          <text x="660" y="220" text-anchor="middle" font-size="14" fill="var(--mute)">offer.py</text>
+          <circle cx="880" cy="150" r="22" fill="var(--bg)" stroke="var(--amb)" stroke-width="6"/>
+          <text x="880" y="115" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">4 Score it</text>
+          <text x="880" y="200" text-anchor="middle" font-size="14" fill="var(--mute)">history.py</text>
+        </g>
+        <text x="300" y="86" font-size="14" fill="var(--acc)" font-weight="700">weights</text>
+        <text x="632" y="86" font-size="14" fill="var(--acc)" font-weight="700">60s window</text>
+      </svg>
+    </div>
+    <div class="legend"><span><i style="background:var(--acc)"></i>Changed in 4.2</span><span><i style="background:var(--amb)"></i>Old rule that now bites</span><span><i style="background:var(--sup)"></i>Unchanged</span></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>The stops, file by file</h2>
+    <div class="stops">
+
+      <article class="stop" id="availability">
+        <div class="num">1</div>
+        <div>
+          <h3>Who's free, and how far away</h3>
+          <div class="file">availability.py · 36 lines</div>
+          <p style="margin-top:8px"><span class="tag tsame">Not changed in 4.2</span><span class="tag told">Travel time changed in 4.1</span></p>
+          <p>Lists everyone marked available in the area. Availability is set by hand by the responder or handler, and routing never changes it. Also works out travel time on the road network, which replaced straight-line distance in 4.1.</p>
+          <div class="why">This file also writes the availability record that <b>Rook Supply reads</b> to book gear maintenance. Its shape is a contract: tell Supply before changing it.</div>
+        </div>
+        <div class="code"><pre><span class="n"># availability.py:21</span>
+def travel_time_minutes(responder, location):
+    """Travel-time estimate, not straight-line
+    distance — changed in 4.1."""
+    ...   <span class="n"># body not in our copy</span></pre>
+          <p class="note">The estimate is badly off for Vesper (38 min estimated vs ~6 real on average), The Gale and Sgt. Falkirk. With distance now worth 60% of the score, these errors matter more.</p></div>
+      </article>
+
+      <article class="stop chg" id="routing">
+        <div class="num">2</div>
+        <div>
+          <h3>Rank: who gets asked first</h3>
+          <div class="file">routing.py · 65 lines</div>
+          <p style="margin-top:8px"><span class="tag t42">Weights changed in 4.2</span></p>
+          <p>Gives each free responder a score from three parts and sorts the list highest first. Nobody is removed. Ranking only decides the order. But callouts reach the third responder on the list only 1.4% of the time before 4.2 (5.9% after), so ranking low means rarely being asked at all.</p>
+          <div class="why">4.2 turned distance up and track record down. Being close now matters more than having a good record, and a wrong travel estimate costs more.</div>
+        </div>
+        <div class="code"><pre><span class="n"># routing.py:38</span>
+return (
+    WEIGHT_PROXIMITY * proximity      <span class="c"># 0.60 (was 0.45)</span>
+  + WEIGHT_RECENT_ACCEPTANCE * record <span class="c"># 0.25 (was 0.40)</span>
+  + WEIGHT_CAPABILITY_MATCH * skills  <span class="n"># 0.15 (same)</span>
+)</pre>
+          <p class="note"><b>Distance part:</b> 1.0 if they're right there, falling to 0 at 45 minutes or more (<code>routing.py:45</code>). <b>Skills part:</b> share of the needed skills they have (<code>routing.py:57</code>).</p></div>
+      </article>
+
+      <article class="stop chg" id="offer">
+        <div class="num">3</div>
+        <div>
+          <h3>Ping the phone and wait</h3>
+          <div class="file">offer.py · 63 lines</div>
+          <p style="margin-top:8px"><span class="tag t42">Window cut to 60s in 4.2</span><span class="tag told">Miss = "no" since before 4.0</span></p>
+          <p>Sends the ping, starts the clock, checks for a tap until time runs out, then pulls the ping back and records "missed." Then it moves to the next responder.</p>
+          <div class="why">The clock starts when the server sends the ping, not when the phone shows it. Any delivery delay eats into the 60 seconds. And the code doesn't ask why there was no answer: a late ping, no signal and ignoring it all look the same.</div>
+        </div>
+        <div class="code"><pre><span class="n"># offer.py:41</span>
+push_to_device(responder, callout)
+deadline = time.time() + OFFER_TIMEOUT_SECONDS
+                         <span class="c"># 60 seconds (was 90)</span>
+while time.time() < deadline:
+    answer = poll_device(responder, callout)
+    if answer is not None:
+        return answer
+withdraw_from_device(responder, callout)
+return MISSED
+
+<span class="n"># offer.py:30 — in dispatch()</span>
+history.record_declined(responder)
+<span class="o"># runs for turned down AND for missed</span></pre>
+          <p class="note">The three phone functions (<code>push_to_device</code>, <code>poll_device</code>, <code>withdraw_from_device</code>) are blank in our copy. The 4.2 duplicate-push fix lives outside this code.</p></div>
+      </article>
+
+      <article class="stop" id="history">
+        <div class="num" style="border-color:var(--amb)">4</div>
+        <div>
+          <h3>Score the answer</h3>
+          <div class="file">history.py · 43 lines</div>
+          <p style="margin-top:8px"><span class="tag tsame">Not changed in 4.2</span><span class="tag told">No recovery since 2019</span></p>
+          <p>Keeps each responder's track-record score between 0 and 1. Everyone starts at 0.5. A yes adds 0.08. Anything else takes off 0.12. It takes 1.5 yeses to undo one miss.</p>
+          <div class="why">Scores never drift back toward 0.5 on their own. A 2019 note asks whether they should and leaves it open. So after a bad week, a responder can only climb back by being pinged, and a low score means few pings.</div>
+        </div>
+        <div class="code"><pre><span class="n"># history.py:30</span>
+<span class="o"># TODO(2019): should this ease back toward
+# NEUTRAL_SCORE on its own after a while?
+# ... Leaving it as-is for now.</span>
+def record_declined(responder):
+    """They turned it down, or we ran out of
+    time waiting. ... Same either way."""
+    _set(responder, score - DECLINE_PENALTY)  <span class="n"># −0.12</span></pre>
+          <p class="note">Scores are kept in the program's working memory (<code>history.py:17</code>), not written anywhere we can read. We can't see anyone's score over time.</p></div>
+      </article>
+
+      <article class="stop chg" id="config">
+        <div class="num">⚙</div>
+        <div>
+          <h3>The control panel</h3>
+          <div class="file">config.py · 26 lines</div>
+          <p style="margin-top:8px"><span class="tag t42">All three 4.2 changes are here</span></p>
+          <p>Every number that steers routing lives here: the window, the three weights, the points for yes and no, the score limits and the 45-minute distance cut-off.</p>
+          <div class="why">The file's own header says: don't change anything here without telling the engineering manager.</div>
+        </div>
+        <div class="code"><pre><span class="n"># config.py:9</span>
+OFFER_TIMEOUT_SECONDS = 60       <span class="c"># was 90 until 4.2</span>
+WEIGHT_PROXIMITY = 0.60          <span class="c"># was 0.45 until 4.2</span>
+WEIGHT_RECENT_ACCEPTANCE = 0.25  <span class="c"># was 0.40 until 4.2</span>
+WEIGHT_CAPABILITY_MATCH = 0.15   <span class="n"># unchanged since 4.0</span>
+ACCEPTANCE_CREDIT = 0.08
+DECLINE_PENALTY = 0.12
+PROXIMITY_HORIZON_MINUTES = 45</pre></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap cols">
+    <div>
+      <h2>Everything 4.2 changed</h2>
+      <div class="scroll">
+      <table class="tbl stack">
+        <thead><tr><th>Change</th><th>Before</th><th>After</th><th>Where</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Change">Answer window</td><td class="v" data-l="Before">90s</td><td class="v new" data-l="After">60s</td><td data-l="Where"><code>config.py:9</code></td></tr>
+          <tr><td data-l="Change">Distance weight</td><td class="v" data-l="Before">0.45</td><td class="v new" data-l="After">0.60</td><td data-l="Where"><code>config.py:13</code></td></tr>
+          <tr><td data-l="Change">Track-record weight</td><td class="v" data-l="Before">0.40</td><td class="v new" data-l="After">0.25</td><td data-l="Where"><code>config.py:14</code></td></tr>
+          <tr><td data-l="Change">Duplicate push fix</td><td colspan="2" data-l="Before / after">Phone sometimes buzzed twice for one ping; fixed</td><td data-l="Where">Outside this code</td></tr>
+          <tr><td data-l="Change">Console filters remembered</td><td colspan="2" data-l="Before / after">Console only</td><td data-l="Where">Outside this code</td></tr>
+          <tr><td data-l="Change">Tag order, report time zone</td><td colspan="2" data-l="Before / after">Display and report fixes</td><td data-l="Where">Outside this code</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="note" style="margin-top:10px">Source: <code>config.py</code> comments, <code>CHANGELOG.md</code>, wiki release page 4.2.</p>
+    </div>
+    <div>
+      <h2>Older rules that now bite</h2>
+      <ul class="clean">
+        <li><b>A miss counts as a "no."</b> <code>offer.py:30</code> and <code>history.py:35</code>. With 60 seconds there are far more misses, and each one costs the same as turning a job down.</li>
+        <li><b>Scores never recover on their own.</b> <code>history.py:30</code>, open since 2019. A bad week sticks until the responder gets pinged and says yes, and a low score means fewer pings.</li>
+        <li><b>Travel time, not distance (4.1).</b> <code>availability.py:21</code>. A wrong estimate now costs more, since distance is 60% of the score.</li>
+        <li><b>The clock starts at send, not arrival.</b> <code>offer.py:42</code>. A slow push leaves less than 60 seconds on the phone.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="try">
+  <div class="wrap">
+    <h2>Try it: who gets asked first?</h2>
+    <p>This uses the exact scoring from <code>routing.py</code> and <code>config.py</code>. Set up two responders for one callout, switch between 4.1 and 4.2 settings, and add misses to see a score sink.</p>
+    <div class="seg" role="group" aria-label="Settings">
+      <button type="button" id="v41" aria-pressed="false">4.1 settings</button>
+      <button type="button" id="v42" aria-pressed="true">4.2 settings</button>
+    </div>
+    <div class="calc" id="calc"></div>
+    <div class="verdict" id="verdict"></div>
+    <p class="note" style="margin-top:10px">Starting example: A is a strong local responder who had a bad week, with a travel estimate that's too high (like Vesper). B is farther away with a clean record. Bar colours: distance <span style="color:var(--sup)">■</span>, track record <span style="color:var(--amb)">■</span>, skills <span style="color:var(--mute)">■</span>.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap cols">
+    <div>
+      <h2>What this code can't tell us</h2>
+      <ul class="clean">
+        <li>How a ping actually reaches the phone, and how fast. The three phone functions are blank.</li>
+        <li>What the 4.2 push fix changed, and when a ping gets re-sent.</li>
+        <li>Anyone's score over time: scores sit in working memory.</li>
+        <li>Whether the 4.2 release reset scores to 0.5.</li>
+        <li>How the travel-time estimate is worked out, and why some are 30 minutes off.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Questions for Wen</h2>
+      <ul class="clean">
+        <li>Was a miss meant to cost the same as a "no"? Should it?</li>
+        <li>Should scores ease back toward 0.5, and how fast? (The 2019 TODO.)</li>
+        <li>Marcus's 14 Aug question: was the new weighting meant to apply to responders who'd been turning jobs down?</li>
+        <li>Where are scores stored, and can we see their history?</li>
+        <li>What did the push fix change, and is delivery time logged?</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+  const SET = { '4.1': { t: 90, p: 0.45, a: 0.40, c: 0.15 }, '4.2': { t: 60, p: 0.60, a: 0.25, c: 0.15 } };
+  const HORIZON = 45, CREDIT = 0.08, PENALTY = 0.12;
+  let ver = '4.2';
+  const people = [
+    { id: 'A', name: 'Responder A', min: 14, score: 0.20, cap: 1 },
+    { id: 'B', name: 'Responder B', min: 22, score: 0.90, cap: 1 }
+  ];
+  const calc = document.getElementById('calc'), verdict = document.getElementById('verdict');
+  const clamp = (v) => Math.max(0, Math.min(1, v));
+  const parts = (r) => { const s = SET[ver]; const prox = r.min >= HORIZON ? 0 : 1 - r.min / HORIZON; return { d: s.p * prox, a: s.a * r.score, c: s.c * r.cap }; };
+  calc.innerHTML = people.map((r) => `
+    <div class="who" id="who${r.id}">
+      <h3>${r.name}<span id="win${r.id}"></span></h3>
+      <label for="min${r.id}">Travel estimate <b id="minv${r.id}"></b></label>
+      <input type="range" id="min${r.id}" min="0" max="45" step="1" value="${r.min}">
+      <label for="sc${r.id}">Track-record score <b id="scv${r.id}"></b></label>
+      <input type="range" id="sc${r.id}" min="0" max="1" step="0.01" value="${r.score}">
+      <label for="cap${r.id}">Skills match</label>
+      <select id="cap${r.id}"><option value="1">Has all needed skills</option><option value="0.5">Has half</option><option value="0">Has none</option></select>
+      <div class="btns"><button type="button" data-miss="${r.id}">Missed a ping (−0.12)</button><button type="button" data-take="${r.id}">Took a job (+0.08)</button></div>
+      <div class="stack3" aria-hidden="true"><i id="bd${r.id}" style="background:var(--sup)"></i><i id="ba${r.id}" style="background:var(--amb)"></i><i id="bc${r.id}" style="background:var(--mute)"></i></div>
+      <div class="total" id="tot${r.id}"></div>
+      <div class="parts" id="pt${r.id}"></div>
+    </div>`).join('');
+  function render() {
+    const res = people.map((r) => { const p = parts(r); return { r, p, t: p.d + p.a + p.c }; });
+    res.forEach(({ r, p, t }) => {
+      document.getElementById('minv' + r.id).textContent = r.min + ' min';
+      document.getElementById('scv' + r.id).textContent = r.score.toFixed(2);
+      document.getElementById('min' + r.id).value = r.min;
+      document.getElementById('sc' + r.id).value = r.score;
+      ['d', 'a', 'c'].forEach((k) => { document.getElementById('b' + k + r.id).style.width = (p[k] * 100) + '%'; });
+      document.getElementById('tot' + r.id).textContent = t.toFixed(3);
+      document.getElementById('pt' + r.id).textContent = `distance ${p.d.toFixed(3)} + record ${p.a.toFixed(3)} + skills ${p.c.toFixed(3)}`;
+    });
+    const [a, b] = res, first = a.t >= b.t ? a : b, second = first === a ? b : a;
+    people.forEach((r) => { document.getElementById('who' + r.id).classList.toggle('win', r === first.r); document.getElementById('win' + r.id).textContent = r === first.r ? 'Asked first' : ''; });
+    const gap = (first.t - second.t).toFixed(3);
+    verdict.textContent = `With ${ver} settings, ${first.r.name} is asked first (ahead by ${gap}). ${second.r.name} only gets the ping if ${first.r.name} says no or misses it within ${SET[ver].t} seconds.`;
+    document.getElementById('v41').setAttribute('aria-pressed', String(ver === '4.1'));
+    document.getElementById('v42').setAttribute('aria-pressed', String(ver === '4.2'));
+  }
+  people.forEach((r) => {
+    document.getElementById('min' + r.id).addEventListener('input', (e) => { r.min = +e.target.value; render(); });
+    document.getElementById('sc' + r.id).addEventListener('input', (e) => { r.score = +e.target.value; render(); });
+    document.getElementById('cap' + r.id).addEventListener('change', (e) => { r.cap = +e.target.value; render(); });
+  });
+  calc.addEventListener('click', (e) => {
+    const m = e.target.closest('[data-miss]'), t = e.target.closest('[data-take]');
+    if (m) { const r = people.find((x) => x.id === m.dataset.miss); r.score = Math.round(clamp(r.score - PENALTY) * 100) / 100; render(); }
+    if (t) { const r = people.find((x) => x.id === t.dataset.take); r.score = Math.round(clamp(r.score + CREDIT) * 100) / 100; render(); }
+  });
+  document.getElementById('v41').addEventListener('click', () => { ver = '4.1'; render(); });
+  document.getElementById('v42').addEventListener('click', () => { ver = '4.2'; render(); });
+  render();
+}
+</script>
+</body>
+</html>

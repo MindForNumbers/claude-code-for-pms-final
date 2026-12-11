@@ -1,0 +1,66 @@
+# Brief: What 4.3 should do instead of "changing a number"
+
+**To:** Helen Achebe · **From:** Dispatch PM · **Decision needed:** approve the 4.3 plan below
+
+## Takeaways
+
+1. **Changing the one number won't fix it.** The scoring rule is one of five causes, and not the biggest.
+2. **Recommendation:** lead 4.3 with a **two-week test of a 75–90 second ping wait**. It wins back the most coverage, it's easy to undo, and it also measures how many pings never arrive.
+3. **Fix the scoring rule second,** and only after we check the four quiet responders' phones. Otherwise they'll sink again.
+
+## The person it happens to
+
+Dot handles Vesper from her kitchen counter. Before 4.2, Vesper got the first ping for **61 of 72** callouts in Old Town. Since 17 Aug, he's had **5 of 34**.
+
+- **The race:** the phone buzzes, he runs downstairs, and the ping is gone. Dot says it "didn't used to feel like a fair race." (The window was cut from 90 to 60 seconds.)
+- **The quiet weeks:** each miss counted as a "no" that never wears off, so his callouts now go to responders from other areas.
+- **Her ask:** "something that tells me too." Today nobody tells her, or us.
+
+## Insights
+
+- **Unanswered callouts doubled** (5.5% → 11.1%), and all of the rise is missed pings. Turn-downs didn't change.
+- **Most misses are slow yeses, not slow phones.** Turn-downs held steady while takes became misses.
+- **Some pings never arrive.** In bursts, even people who'd say no stop answering. This could be up to half of misses.
+- **The scoring rule explains the quiet four.** A ranking rebuilt from the code reproduces it, and freezing scores removes it.
+- **The four miss 61% of their pings even when nobody else is missing.** Their phones need checking before any reset.
+- **The headline hides it.** Acceptance is back to 73% because the four barely get asked.
+
+## Top five hypotheses (likelihood × impact)
+
+| # | Hypothesis | Score | Fix |
+|---|---|---|---|
+| 1 | **60-second window is too short for many yeses** ← recommended | 25 | 75–90s test |
+| 2 | Some pings never arrive | 20 | Delivery logs, then repair |
+| 3 | Thin cover: one miss often means nobody comes | 20 | Handler alert; backup cover in Q4 |
+| 4 | A miss counts as "no," with no recovery | 20 | Gentler rule + reset |
+| 5 | The headline number hides it | 20 | Honest weekly numbers |
+
+## Actions for 4.3
+
+| When | Action | Type | Owner |
+|---|---|---|---|
+| Week 1 | Ping wait back to 75–90s, as a two-week test. Keep 4.2's weights | Revert | Marcus |
+| Week 1 | Alert the handler when a ping is missed | Build | Sofia, Marcus |
+| Week 1 | Delivery logs for every ping (sent, arrived, shown), visible to engineering and Support | Build | Marcus, Wen |
+| Week 1 | Weekly taken, missed and unanswered share, with last August's baseline | Build | Ravi |
+| Week 1 | Answer all 45 open tickets | Do | Nadia |
+| Week 1 | Name one owner to watch 4.3, with agreed rollback triggers | Do | PM |
+| Week 2 | Check the four's phones: delivery logs plus a test ping with each handler | Do | Wen, handlers |
+| Week 2 | Confirm score changes don't shift Supply's maintenance booking | Clear | PM, Supply |
+| After test | Gentler rule (a miss costs less; scores recover), then reset the four | Build | Wen |
+| After test | Start the ping wait when the phone shows the ping | Build | Marcus |
+
+**Rule:** one change at a time, so we can tell what worked. Owners are my suggestions; none have agreed yet.
+
+## Out of scope
+
+- Backup and shared cover (Q4)
+- Travel-estimate errors for flight-capable responders
+- Bigger console text
+- Ranking write-up (with Wen)
+
+## Evidence
+
+**Click through it:** `prototype.html` (Vesper's phone and Dot's console, 4.2 vs 4.3) · `pitch.html` (one-minute pitch)
+
+[Stack rank](https://claude.ai/artifact/Qat7FyxXS7AFYrLLih5vGz) · [Revert model](https://claude.ai/artifact/1dRZPnkLybWvNQGFNsQCdo) · [Score rule model](https://claude.ai/artifact/C14LXuFK7NQn2eBUhu5Up1) · [Code tour](https://claude.ai/artifact/7PHtm1p5DoKcTivwXvfT5X) · Syntheses in `02-super-hearing/` and `03-rewind/`. The models are replays with stated assumptions; answer times and delivery logs would settle the open questions.

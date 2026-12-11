@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4.3: a fair race</title>
+<meta name="claude:search" content="A one-minute auto-playing animated pitch, like a motion trailer, for a dispatch app's next release: one responder's story, the key numbers, five hypotheses, the recommended fix and the release plan, ending with a call to approve. Full-screen navy scenes with magenta and blue accents, large type, play, pause and scene dots.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;900&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE a confident one-minute pitch to a director
+   IDEA a trailer: a person, a race they now lose, the plan that makes it fair
+   PICTURE a draining timer bar that stops at 60 and the ping vanishing
+   COLOUR AND TYPE oxford blue stage, magenta for the problem, blue for the fix; Red Hat Display/Text
+   LAYOUT full-screen scenes, one idea each, controls at the bottom */
+:root{--stage:#0b1f4b;--deep:#06122e;--ink:#fff;--mute:#b9c4e4;--hot:#ff4d8d;--fix:#7d9bf0;--ok:#4fd1a1}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(120% 90% at 50% 0%,var(--stage),var(--deep));color:var(--ink);font:18px/1.5 "Red Hat Text",system-ui,sans-serif;overflow:hidden}
+.scene{position:absolute;inset:0;display:grid;place-items:center;padding:6vh 7vw 14vh;opacity:0;visibility:hidden;transition:opacity .6s ease,visibility .6s}
+.scene.on{opacity:1;visibility:visible}
+.in{max-width:1000px;width:100%}
+.k{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:14px}
+h1,h2{font-family:"Red Hat Display",sans-serif;margin:0;line-height:1.02;letter-spacing:-.03em;text-wrap:balance}
+h1{font-size:clamp(44px,8vw,104px);font-weight:900}
+h2{font-size:clamp(34px,5.4vw,70px);font-weight:700}
+.sub{font-size:clamp(18px,2vw,24px);color:var(--mute);margin-top:18px;max-width:44ch}
+.hot{color:var(--hot)}.fix{color:var(--fix)}.ok{color:var(--ok)}
+.big{font:900 clamp(64px,12vw,160px)/1 "Red Hat Display",sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.pair{display:flex;gap:clamp(20px,5vw,70px);align-items:flex-end;flex-wrap:wrap;margin-top:18px}
+.pair small{display:block;font-size:16px;color:var(--mute);margin-top:6px}
+.arrow{font:700 clamp(40px,6vw,80px)/1 "Red Hat Display",system-ui,sans-serif;color:var(--mute);padding-bottom:30px}
+.timer{margin-top:34px;height:26px;border-radius:13px;background:rgba(255,255,255,.12);position:relative;overflow:hidden}
+.timer i{position:absolute;left:0;top:0;bottom:0;width:100%;background:var(--fix);border-radius:13px}
+.timer .cut{position:absolute;top:0;bottom:0;left:33.3%;width:3px;background:var(--hot)}
+.tl{display:flex;justify-content:space-between;font-size:15px;color:var(--mute);margin-top:8px}
+.gone{margin-top:22px;font:700 clamp(22px,2.6vw,32px) "Red Hat Display",system-ui,sans-serif;color:var(--hot);opacity:0;transition:opacity .4s}
+.list{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:10px}
+.list li{display:flex;gap:16px;align-items:baseline;font-size:clamp(18px,2.1vw,26px);opacity:0;transform:translateY(12px);transition:opacity .45s,transform .45s}
+.list li b{font:900 clamp(20px,2.4vw,30px) "Red Hat Display",system-ui,sans-serif;min-width:2.4ch;color:var(--mute)}
+.list li span.s{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--mute)}
+.list li.lead{color:var(--fix);font-weight:700}.list li.lead b{color:var(--fix)}
+.on .list li{opacity:1;transform:none}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:26px}
+.card{border-top:3px solid var(--fix);background:rgba(255,255,255,.06);padding:16px 18px;border-radius:6px;opacity:0;transform:translateY(12px);transition:opacity .45s,transform .45s}
+.on .card{opacity:1;transform:none}
+.card h3{margin:0 0 6px;font:700 20px "Red Hat Display",system-ui,sans-serif}.card p{margin:0;font-size:16px;color:var(--mute)}
+.alert{display:inline-flex;gap:12px;align-items:center;margin-top:26px;background:#fff;color:#0b1f4b;border-radius:16px;padding:14px 20px;font-size:18px;box-shadow:0 12px 40px rgba(0,0,0,.35);transform:translateY(20px);opacity:0;transition:all .6s .6s}
+.on .alert{transform:none;opacity:1}
+.alert b{font-family:"Red Hat Display",system-ui,sans-serif}
+.cta{display:inline-block;margin-top:30px;background:var(--hot);color:#fff;font:700 22px "Red Hat Display",system-ui,sans-serif;padding:14px 26px;border-radius:12px}
+.bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:14px;align-items:center;justify-content:center;padding:14px 16px 18px;background:linear-gradient(transparent,rgba(0,0,0,.35))}
+.bar button{font:inherit;font-size:15px;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:10px;min-height:44px;padding:8px 16px;cursor:pointer}
+.dots{display:flex;gap:4px}
+.dots button{width:44px;min-height:44px;padding:0;background:none;border:0;display:grid;place-items:center}
+.dots button::after{content:"";width:22px;height:5px;border-radius:3px;background:rgba(255,255,255,.3)}
+.dots button[aria-current=true]::after{background:#fff}
+button:focus-visible{outline:3px solid var(--fix);outline-offset:2px}
+.prog{position:fixed;left:0;top:0;height:4px;background:var(--hot);width:0}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.list li span.s{display:none}}
+@media(prefers-reduced-motion:reduce){.scene,.list li,.card,.alert,.gone{transition:none}}
+</style>
+</head>
+<body>
+<div class="prog" id="prog"></div>
+<main id="stage" aria-live="polite">
+
+<section class="scene" data-t="5000">
+  <div class="in"><div class="k">Rook Dispatch · Release 4.3 pitch</div><h1>Old Town.<br>Vesper.<br><span class="hot">A race he now loses.</span></h1></div>
+</section>
+
+<section class="scene" data-t="6500">
+  <div class="in"><div class="k">First pings in his own area</div>
+    <div class="pair"><div><div class="big">61<span style="font-size:.4em;color:var(--mute)">/72</span></div><small>before 4.2</small></div><div class="arrow">→</div><div><div class="big hot">5<span style="font-size:.4em;color:var(--mute)">/34</span></div><small>since 17 August</small></div></div>
+    <p class="sub">His handler, Aunt Dot, watches it happen from her kitchen counter.</p></div>
+</section>
+
+<section class="scene" data-t="8000" id="race">
+  <div class="in"><div class="k">The race</div><h2>Phone buzzes. Dot shouts. He takes the stairs two at a time.</h2>
+    <div class="timer"><i id="fill"></i><span class="cut"></span></div>
+    <div class="tl"><span>0s</span><span class="hot">4.2 stops here: 60s</span><span>90s</span></div>
+    <div class="gone" id="gone">The ping is gone. It went to someone else.</div></div>
+</section>
+
+<section class="scene" data-t="6500">
+  <div class="in"><div class="k">Since 4.2</div>
+    <div class="pair"><div><div class="big">5.5%</div><small>callouts nobody took, before</small></div><div class="arrow">→</div><div><div class="big hot">11.1%</div><small>after. All of the rise is missed pings.</small></div></div>
+    <p class="sub">And the headline number looks fixed, at 73%.</p></div>
+</section>
+
+<section class="scene" data-t="8000">
+  <div class="in"><div class="k">Changing one number won't fix it</div><h2>Five causes. One goes first.</h2>
+    <ol class="list">
+      <li class="lead" style="transition-delay:.2s"><b>1</b>The 60-second window is too short for many yeses<span class="s">25</span></li>
+      <li style="transition-delay:.6s"><b>2</b>Some pings never arrive<span class="s">20</span></li>
+      <li style="transition-delay:1s"><b>3</b>One miss often means nobody comes<span class="s">20</span></li>
+      <li style="transition-delay:1.4s"><b>4</b>A miss counts as "no," forever<span class="s">20</span></li>
+      <li style="transition-delay:1.8s"><b>5</b>The headline number hides it<span class="s">20</span></li>
+    </ol></div>
+</section>
+
+<section class="scene" data-t="7000">
+  <div class="in"><div class="k">The recommendation</div><h2>Give the race back.<br><span class="fix">Test 75–90 seconds for two weeks.</span></h2>
+    <p class="sub">Wins back a quarter to three quarters of the lost coverage. Easy to undo. And whatever misses remain show us how many pings never arrive.</p></div>
+</section>
+
+<section class="scene" data-t="7500">
+  <div class="in"><div class="k">"Something that tells me too." Aunt Dot</div><h2>Tell Dot. Then see everything.</h2>
+    <div class="alert"><span aria-hidden="true">🔔</span><span><b>Vesper missed a ping</b> · Old Town, 7:42pm</span></div>
+    <div class="cols">
+      <div class="card" style="transition-delay:1.2s"><h3>Handler alert</h3><p>Before the job moves on.</p></div>
+      <div class="card" style="transition-delay:1.6s"><h3>Delivery logs</h3><p>Sent, arrived, shown, for every ping.</p></div>
+      <div class="card" style="transition-delay:2s"><h3>Honest numbers</h3><p>Taken, missed and unanswered, weekly.</p></div>
+    </div></div>
+</section>
+
+<section class="scene" data-t="7000">
+  <div class="in"><div class="k">Then, not before</div><h2>Check the four's phones.<br><span class="fix">Then make the score fair.</span></h2>
+    <p class="sub">A miss costs less than a no. Scores recover. Reset Vesper and the three others once we know their pings arrive. Cleared with Supply first.</p></div>
+</section>
+
+<section class="scene" data-t="9000">
+  <div class="in"><div class="k">Release 4.3</div><h1>A fair race.<br><span class="ok">Someone who knows.</span></h1>
+    <p class="sub">One change at a time, with a named owner watching the first two weeks.</p>
+    <div class="cta">Approve the 4.3 plan</div></div>
+</section>
+
+</main>
+<nav class="bar" aria-label="Pitch controls">
+  <button type="button" id="play">Pause</button>
+  <div class="dots" id="dots"></div>
+  <button type="button" id="replay">Replay</button>
+</nav>
+<script>
+{
+  const S = [...document.querySelectorAll('.scene')];
+  const dots = document.getElementById('dots');
+  const playBtn = document.getElementById('play');
+  const prog = document.getElementById('prog');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const total = S.reduce((a, s) => a + +s.dataset.t, 0);
+  let i = 0, playing = !reduce, timer = null, raf = null, t0 = 0, elapsedBefore = 0;
+  dots.innerHTML = S.map((_, n) => `<button type="button" aria-label="Scene ${n + 1}"></button>`).join('');
+  const db = [...dots.children];
+  function race() {
+    const fill = document.getElementById('fill'), gone = document.getElementById('gone');
+    fill.style.transition = 'none'; fill.style.width = '100%'; gone.style.opacity = 0;
+    if (reduce) { fill.style.width = '33.3%'; gone.style.opacity = 1; return; }
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      fill.style.transition = 'width 4.2s linear'; fill.style.width = '33.3%';
+    }));
+    setTimeout(() => { if (S[i].id === 'race') gone.style.opacity = 1; }, 4500);
+  }
+  function show(n) {
+    i = (n + S.length) % S.length;
+    S.forEach((s, k) => s.classList.toggle('on', k === i));
+    db.forEach((d, k) => d.setAttribute('aria-current', String(k === i)));
+    if (S[i].id === 'race') race();
+    elapsedBefore = S.slice(0, i).reduce((a, s) => a + +s.dataset.t, 0);
+    clearTimeout(timer); cancelAnimationFrame(raf);
+    if (playing) {
+      t0 = performance.now();
+      timer = setTimeout(() => { if (i < S.length - 1) show(i + 1); else { playing = false; playBtn.textContent = 'Play'; } }, +S[i].dataset.t);
+      const tick = () => { prog.style.width = Math.min(100, (elapsedBefore + performance.now() - t0) / total * 100) + '%'; raf = requestAnimationFrame(tick); };
+      tick();
+    } else prog.style.width = (elapsedBefore / total * 100) + '%';
+  }
+  playBtn.textContent = playing ? 'Pause' : 'Play';
+  playBtn.addEventListener('click', () => { playing = !playing; playBtn.textContent = playing ? 'Pause' : 'Play'; show(i); });
+  document.getElementById('replay').addEventListener('click', () => { playing = true; playBtn.textContent = 'Pause'; show(0); });
+  dots.addEventListener('click', (e) => { const n = db.indexOf(e.target.closest('button')); if (n > -1) show(n); });
+  addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') show(i + 1); if (e.key === 'ArrowLeft') show(i - 1); });
+  show(0);
+}
+</script>
+</body>
+</html>

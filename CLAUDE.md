@@ -154,8 +154,9 @@ no jargon.
   private artifacts). Student likes TL;DR, exec summary, tables, charts.
 
 ### Module 3 findings (pings + stress test)
-- Pings table: missed pings went from about 4 a week (2%) to 38 in release
-  week; turn-downs stayed steady. Unfilled callouts 5.5% to 11.1%.
+- Pings table: missed pings went from about 4 a week (2%) to 29% of pings on
+  12-16 Aug (37 of 126; 38 in the calendar week); turn-downs stayed steady.
+  Unfilled callouts 5.5% to 11.1%.
 - Stress test: seasonal dip and responder fatigue ruled out; step change at
   release supported; penalty loop supported but not proven (early misses vs
   collapse r = -0.84). Vesper, Farlight, The Undertow, Meteor Mite fell from
@@ -169,3 +170,33 @@ no jargon.
   the 45 tickets. Open: does Supply read the acceptance score?
 - Pages in 03-rewind: ping-synthesis.html, stress-test.html,
   dispatch-after-4-2.html.
+
+### Module 4-5 findings (stack rank, models, brief)
+- Stack rank v3 (04-x-ray-vision/stack-rank-hypotheses.html, artifact
+  https://claude.ai/artifact/Qat7FyxXS7AFYrLLih5vGz): 1 the 60s window (25);
+  2 pings fail to arrive (20); 3 thin cover (20); 4 miss = "no", no recovery
+  (20); 5 headline number hides it (20). Six stakeholder role-plays signed off
+  v1/v2; v3 changes not reviewed. Student sees delivery as a big factor.
+- Revert model (https://claude.ai/artifact/1dRZPnkLybWvNQGFNsQCdo): back to 90s
+  gives 7-10% unanswered (today 11.1%, before 5.5%) but doesn't restore the four.
+- Score rule model (https://claude.ai/artifact/C14LXuFK7NQn2eBUhu5Up1): ranking
+  rebuilt from the code reproduces the four losing home areas; freezing scores
+  removes it; 4.2 weights softened it. Reset + gentler rule works only if their
+  misses stop: the four miss 61% even when nobody else is (check their phones).
+- Home-area pings: misses came out of takes, turn-downs steady (slow yeses);
+  during bursts turn-downs drop too (non-arrival). 14 of 15 areas have one home
+  responder.
+- Module 5 (05-super-speed): brief.md recommends leading 4.3 with a two-week
+  75-90s window test, plus handler alert, delivery logs, honest weekly numbers,
+  then gentler score rule + reset after the phone check and Supply sign-off.
+  Anchored on Vesper and Aunt Dot. prototype.html (artifact
+  https://claude.ai/artifact/FCwUR3egdWEbt6GpKTEhqj) and pitch.html (artifact
+  https://claude.ai/artifact/QesqazPQ7XMr9dncATYJT4).
+- Still open: Module 4 Labs B and C findings blank; "18% release week" may
+  still be in 03-rewind/prompts.md, the strategy doc and one-pager (correct
+  is 29%); answer times (Ravi) and delivery logs (Wen) would settle #1 vs #2.
+
+### Open follow-ups (remind the student)
+- Code tour (04-x-ray-vision/codebase-tour.html, artifact
+  https://claude.ai/artifact/7PHtm1p5DoKcTivwXvfT5X): student wants to come
+  back and add more layers to it. Ask what to add when they return.
