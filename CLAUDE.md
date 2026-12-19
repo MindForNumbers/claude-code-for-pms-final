@@ -193,7 +193,9 @@ no jargon.
   Anchored on Vesper and Aunt Dot. prototype.html (artifact
   https://claude.ai/artifact/FCwUR3egdWEbt6GpKTEhqj) and pitch.html (artifact
   https://claude.ai/artifact/QesqazPQ7XMr9dncATYJT4).
-- Still open: Module 4 Labs B and C findings blank; "18% release week" may
+- Answer to Marcus (Module 4 Lab B): no; 4.2 cut the history weight, the harm
+  is the older miss-as-no rule; Wen to confirm intent.
+- Still open: "18% release week" may
   still be in 03-rewind/prompts.md, the strategy doc and one-pager (correct
   is 29%); answer times (Ravi) and delivery logs (Wen) would settle #1 vs #2.
 

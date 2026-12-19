@@ -80,6 +80,6 @@ I feel like the ping is higher no? we tried the 90 seconds model and we found th
 
 **Lab A, the code:** Our theory for what is happening to responders is the shorter 60-second window plus pings arriving late or never (delivery is a big factor), because people who say no tap within 40 seconds every time, misses only bunch together after 4.2, and even at 90 seconds a ping that never arrives can't be answered.
 
-**Lab B, Marcus's question:** Our answer to Marcus is ___, because ___.
+**Lab B, Marcus's question:** Our answer to Marcus is no, and it isn't what hurt them: 4.2 actually cut how much a responder's history counts (0.40 to 0.25), and only Wen can confirm the intent, because replaying the callouts through the code shows the old weights would have made the four responders worse off. The harm comes from an older rule that counts a miss as a "no" and never recovers.
 
-**Lab C, how the code scores responders:** Our verdict on what the code does to responders is ___, because ___.
+**Lab C, how the code scores responders:** Our verdict on what the code does to responders is that it treats a missed ping exactly like a "no" and never lets the score recover, so a few early misses after the 60-second cut sank four reliable responders out of their own areas, because the ranking rebuilt from the code reproduces the four losing their home areas, and freezing the scores makes that disappear.
