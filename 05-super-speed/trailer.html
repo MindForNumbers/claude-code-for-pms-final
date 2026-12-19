@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rook Dispatch 4.3: the trailer</title>
+<meta name="claude:search" content="A cinematic, movie-trailer style animated presentation opener, about 80 seconds: letterboxed black frames, slow push-ins, impact cuts, metallic title cards and drifting embers tell how a release broke a dispatch app, how a new PM traced it through interviews, data and code, and the plan for the next release. Optional synthesized sound, play controls, full screen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;700;900&family=Red+Hat+Text:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE an epic trailer that still reads as a credible business case
+   IDEA a release breaks, a new PM goes looking for the truth, the plan that makes it right
+   PICTURE black frame, letterbox bars, a metallic title pushing slowly toward camera through embers
+   COLOUR AND TYPE near-black, steel-to-ember metallic gradient for titles, white body; Red Hat Display/Text
+   LAYOUT one card per beat, centred in a 2.39:1 letterbox; controls fade in on hover */
+:root{--ink:#f3f4f7;--mute:#9aa1b5;--ember:#ff6a2b;--hot:#ff3b5c;--steel:#c9d2e3;--blue:#6f9bff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);font-family:"Red Hat Text",system-ui,sans-serif;overflow:hidden}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;mix-blend-mode:screen}
+.frame{position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);height:min(100vh,calc(100vw / 2.39));overflow:hidden;background:radial-gradient(80% 90% at 50% 50%,#0d1120 0%,#000 75%)}
+.bars::before,.bars::after{content:"";position:fixed;left:0;right:0;height:calc((100vh - min(100vh,calc(100vw / 2.39))) / 2);background:#000;z-index:5}
+.bars::before{top:0}.bars::after{bottom:0}
+.scene{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:0 8vw;opacity:0;visibility:hidden}
+.scene.on{opacity:1;visibility:visible;animation:fadein 1s ease both}
+.scene.on .push{animation:push var(--d,6s) linear both}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes push{from{transform:scale(1)}to{transform:scale(1.09)}}
+.k{font:500 clamp(11px,1.1vw,15px) "Red Hat Text",sans-serif;letter-spacing:.5em;text-transform:uppercase;color:var(--mute);margin-bottom:2.2vh}
+.metal{font:900 clamp(40px,8vw,128px)/.95 "Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em;text-transform:uppercase;background:linear-gradient(180deg,#fff 0%,var(--steel) 38%,#6b7385 52%,#e6ebf5 64%,var(--ember) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;position:relative}
+.metal.sm{font-size:clamp(30px,5.2vw,82px)}
+.sweep{position:relative;display:inline-block}
+.metal.sweep{background-image:linear-gradient(100deg,transparent 42%,rgba(255,255,255,.95) 50%,transparent 58%),linear-gradient(180deg,#fff 0%,var(--steel) 38%,#6b7385 52%,#e6ebf5 64%,var(--ember) 100%);background-size:300% 100%,100% 100%;background-repeat:no-repeat;background-position:130% 0,0 0}
+.scene.on .metal.sweep{animation:sweep 2.4s .6s ease-in-out both}
+@keyframes sweep{from{background-position:130% 0,0 0}to{background-position:-30% 0,0 0}}
+.line{font:400 clamp(20px,2.6vw,40px)/1.25 "Red Hat Display",system-ui,sans-serif;color:var(--ink);max-width:28ch;margin:0 auto}
+.line b{font-weight:700}
+.sub{font-size:clamp(13px,1.3vw,18px);color:var(--mute);margin-top:2.4vh;letter-spacing:.06em}
+.hot{color:var(--hot)}.ember{color:var(--ember)}.blue{color:var(--blue)}
+.seq span{display:block;opacity:0}
+.scene.on .seq span{animation:cut .25s ease both}
+.scene.on .seq span:nth-child(1){animation-delay:.3s}.scene.on .seq span:nth-child(2){animation-delay:1.9s}.scene.on .seq span:nth-child(3){animation-delay:3.5s}
+@keyframes cut{from{opacity:0;transform:scale(1.25);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+.stat{display:flex;align-items:baseline;justify-content:center;gap:3vw;margin-top:2vh}
+.stat b{font:900 clamp(44px,7vw,112px)/1 "Red Hat Display",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.stat i{font-style:normal;color:var(--mute);font-size:clamp(26px,3vw,48px)}
+.code{font:500 clamp(14px,1.6vw,22px)/1.6 ui-monospace,Menlo,monospace;text-align:left;color:#9fb0d6;display:inline-block;border-left:2px solid var(--ember);padding:.6em 1.2em;background:rgba(255,255,255,.03)}
+.code .hl{color:#fff;background:rgba(255,106,43,.22)}
+.rank{list-style:none;margin:2vh auto 0;padding:0;text-align:left;display:inline-block}
+.rank li{font:700 clamp(15px,1.9vw,28px)/1.6 "Red Hat Display",system-ui,sans-serif;opacity:0;letter-spacing:.02em}
+.rank li em{font-style:normal;color:var(--ember);display:inline-block;width:2.2ch}
+.rank li.lead{color:#fff}.rank li:not(.lead){color:#b8bfcf}
+.scene.on .rank li{animation:cut .35s ease both}
+.scene.on .rank li:nth-child(1){animation-delay:.4s}.scene.on .rank li:nth-child(2){animation-delay:1s}.scene.on .rank li:nth-child(3){animation-delay:1.6s}.scene.on .rank li:nth-child(4){animation-delay:2.2s}.scene.on .rank li:nth-child(5){animation-delay:2.8s}
+.quote{font:400 italic clamp(24px,3.4vw,54px)/1.2 "Red Hat Display",system-ui,sans-serif;max-width:22ch;margin:0 auto}
+.who{margin-top:2.4vh;font-size:clamp(12px,1.2vw,16px);letter-spacing:.35em;text-transform:uppercase;color:var(--mute)}
+.plan{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2vw;margin-top:3vh;max-width:1100px}
+.plan div{border-top:2px solid var(--ember);padding-top:1.2vh;font:700 clamp(13px,1.5vw,22px)/1.25 "Red Hat Display",system-ui,sans-serif;opacity:0;text-align:left}
+.plan small{display:block;font:400 clamp(11px,1vw,15px)/1.3 "Red Hat Text",sans-serif;color:var(--mute);margin-top:.6vh}
+.scene.on .plan div{animation:cut .4s ease both}
+.scene.on .plan div:nth-child(1){animation-delay:.8s}.scene.on .plan div:nth-child(2){animation-delay:1.4s}.scene.on .plan div:nth-child(3){animation-delay:2s}.scene.on .plan div:nth-child(4){animation-delay:2.6s}
+.cta{display:inline-block;margin-top:3vh;border:1px solid rgba(255,255,255,.4);padding:.8em 1.6em;letter-spacing:.3em;text-transform:uppercase;font-size:clamp(12px,1.2vw,16px)}
+.flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:6}
+.flash.go{animation:flash .45s ease-out}
+@keyframes flash{0%{opacity:.85}100%{opacity:0}}
+/* start + controls */
+.start{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#000;text-align:center}
+.start h1{font:900 clamp(28px,4vw,56px)/1 "Red Hat Display",system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;margin:0 0 10px}
+.start p{color:var(--mute);margin:0 0 26px}
+.start button,.ctl button{font:inherit;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.3);border-radius:999px;min-height:48px;padding:10px 24px;cursor:pointer;margin:6px;font-size:16px}
+.start button.primary{background:var(--ember);border-color:var(--ember);color:#160600;font-weight:700}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.ctl{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:center;align-items:center;gap:6px;padding:12px;opacity:0;transition:opacity .4s}
+body:hover .ctl,.ctl:focus-within{opacity:1}
+.ctl button{min-height:44px;padding:6px 16px;font-size:14px}
+.prog{position:fixed;left:0;bottom:0;height:3px;width:0;background:var(--ember);z-index:11}
+@media(max-width:700px){.plan{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.scene.on,.scene.on .push,.scene.on .seq span,.scene.on .rank li,.scene.on .plan div,.scene.on .metal.sweep,.flash.go{animation:none!important;opacity:1}.seq span,.rank li,.plan div{opacity:1}}
+</style>
+</head>
+<body class="bars">
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="frame" id="frame">
+
+<section class="scene" data-t="4500"><div class="push" style="--d:4.5s"><div class="k">12 August</div><div class="metal sm sweep">Release 4.2 ships</div></div></section>
+
+<section class="scene" data-t="4000"><div class="push" style="--d:4s"><p class="line">It was meant to make Dispatch <b>faster</b>.</p></div></section>
+
+<section class="scene" data-t="5600" data-hit="1"><div class="push" style="--d:5.6s"><p class="line seq"><span><b>Pings vanished</b> before anyone could answer.</span><span><b>Phones went quiet</b> for days.</span><span class="hot"><b>Complaints tripled.</b></span></p></div></section>
+
+<section class="scene" data-t="4800"><div class="push" style="--d:4.8s"><div class="k">Two weeks later</div><p class="line">A new PM arrives.<br><span style="color:var(--mute)">No handoff. No overlap. No map.</span></p></div></section>
+
+<section class="scene" data-t="3800"><div class="push" style="--d:3.8s"><p class="line" style="color:var(--mute)">The answer was already out there.<br>Scattered.</p></div></section>
+
+<section class="scene" data-t="4300" data-hit="1"><div class="push" style="--d:4.3s"><div class="metal sweep">Listen</div><div class="sub">4 handler interviews · 155 support tickets</div></div></section>
+
+<section class="scene" data-t="5200" data-hit="1"><div class="push" style="--d:5.2s"><div class="metal sweep">Count</div><div class="sub">1,696 pings · 1,319 callouts · every one replayed</div><div class="stat"><b>5.5%</b><i>→</i><b class="hot">11.1%</b></div><div class="sub">callouts nobody answered</div></div></section>
+
+<section class="scene" data-t="5600" data-hit="1"><div class="push" style="--d:5.6s"><div class="metal sweep" style="margin-bottom:3vh">Look inside</div><div class="code">PING_WAIT = <span class="hl">60</span>   <span style="color:#6b7385"># was 90</span><br>on miss: <span class="hl">score −0.12</span>   <span style="color:#6b7385"># same as a "no"</span><br>recovery: <span class="hl">none</span></div></div></section>
+
+<section class="scene" data-t="6200" data-hit="1"><div class="push" style="--d:6.2s"><div class="metal sm sweep">Rank every cause</div><ol class="rank">
+  <li class="lead"><em>1</em>A 60-second window, too short for a yes</li>
+  <li><em>2</em>Pings that never arrive</li>
+  <li><em>3</em>One miss, and nobody comes</li>
+  <li><em>4</em>A miss that counts as "no", forever</li>
+  <li><em>5</em>A headline number that hid it all</li></ol></div></section>
+
+<section class="scene" data-t="4800" data-hit="1"><div class="push" style="--d:4.8s"><div class="metal sweep">Test</div><div class="sub">Two models · every callout since June, replayed · stakeholders challenged it until they agreed</div></div></section>
+
+<section class="scene" data-t="5600"><div class="push" style="--d:5.6s"><div class="k">Old Town</div><div class="metal sm">Vesper</div><div class="stat" style="margin-top:3vh"><b>61<i>/72</i></b><i>→</i><b class="hot">5<i>/34</i></b></div><div class="sub">first calls in his own area, before and after</div></div></section>
+
+<section class="scene" data-t="5400"><div class="push" style="--d:5.4s"><p class="quote">"It didn't used to feel like a fair race."</p><div class="who">Aunt Dot · his handler</div></div></section>
+
+<section class="scene" data-t="4200" data-hit="1"><div class="push" style="--d:4.2s"><div class="metal sm sweep">One number won't fix it</div></div></section>
+
+<section class="scene" data-t="7000"><div class="push" style="--d:7s"><div class="k">The plan</div><p class="line">A fair race. <b class="ember">Someone who knows.</b></p><div class="plan">
+  <div>90 seconds<small>a two-week test of 75–90s</small></div>
+  <div>Handlers alerted<small>before the job moves on</small></div>
+  <div>Delivery you can see<small>sent, arrived, on screen</small></div>
+  <div>A score that forgives<small>after the phones check out</small></div></div></div></section>
+
+<section class="scene" data-t="6000" data-hit="1"><div class="push" style="--d:6s"><div class="k">Rook Dispatch</div><div class="metal sweep">Release 4.3</div><div class="sub" style="letter-spacing:.4em;text-transform:uppercase">Every ping counts</div></div></section>
+
+<section class="scene" data-t="6000"><div><div class="k">Decision needed</div><p class="line">Approve the 4.3 plan.</p><div class="cta">Brief · prototype · evidence</div></div></section>
+
+</div>
+<div class="flash" id="flash"></div>
+<div class="prog" id="prog"></div>
+<div class="start" id="start"><div><div class="k">A Rook Dispatch story</div><h1>What broke after 4.2</h1><p>About 80 seconds. Press F for full screen.</p>
+  <button type="button" class="primary" id="playSound">Play with sound</button><button type="button" id="playMute">Play muted</button></div></div>
+<nav class="ctl" aria-label="Trailer controls"><button type="button" id="prev">Back</button><button type="button" id="pp">Pause</button><button type="button" id="next">Next</button><button type="button" id="replay">Replay</button><button type="button" id="snd">Sound off</button><button type="button" id="fs">Full screen</button></nav>
+<script>
+{
+  const S = [...document.querySelectorAll('.scene')];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const total = S.reduce((a, s) => a + +s.dataset.t, 0);
+  let i = -1, playing = false, timer, raf, t0 = 0, before = 0, sound = false, ac = null, drone = null;
+  const $ = (id) => document.getElementById(id);
+
+  // ---- sound: synthesized, no files ----
+  function audio() { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); return ac; }
+  function boom() {
+    if (!sound) return; const a = audio(), t = a.currentTime;
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(32, t + 1.4);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.9, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.2);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + 2.3);
+    const len = a.sampleRate * 1.2, buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+    for (let k = 0; k < len; k++) d[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / len, 4);
+    const n = a.createBufferSource(), f = a.createBiquadFilter(), ng = a.createGain();
+    n.buffer = buf; f.type = 'lowpass'; f.frequency.value = 900; ng.gain.value = 0.35;
+    n.connect(f).connect(ng).connect(a.destination); n.start(t);
+  }
+  function startDrone() {
+    if (!sound || drone) return; const a = audio(), g = a.createGain(); g.gain.value = 0.0001;
+    const os = [55, 82.4, 110.2].map((fq) => { const o = a.createOscillator(); o.type = 'sawtooth'; o.frequency.value = fq; const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 240; o.connect(lp).connect(g); o.start(); return o; });
+    g.connect(a.destination); g.gain.exponentialRampToValueAtTime(0.05, a.currentTime + 3); drone = { g, os };
+  }
+  function stopDrone() { if (!drone) return; const a = audio(); drone.g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + 1); const d = drone; setTimeout(() => d.os.forEach((o) => o.stop()), 1200); drone = null; }
+
+  // ---- embers ----
+  const cv = $('fx'), cx = cv.getContext('2d'); let P = [];
+  function size() { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; P = Array.from({ length: reduce ? 0 : 70 }, () => ({ x: Math.random() * cv.width, y: Math.random() * cv.height, r: (Math.random() * 1.8 + .4) * devicePixelRatio, v: (Math.random() * .4 + .15) * devicePixelRatio, a: Math.random() * .6 + .2 })); }
+  function draw() { cx.clearRect(0, 0, cv.width, cv.height); for (const p of P) { p.y -= p.v; p.x += Math.sin(p.y / 60) * .3; if (p.y < 0) { p.y = cv.height; p.x = Math.random() * cv.width; } cx.fillStyle = `rgba(255,${120 + (p.r * 20 | 0)},60,${p.a})`; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.fill(); } requestAnimationFrame(draw); }
+  addEventListener('resize', size); size(); draw();
+
+  // ---- playback ----
+  function show(n) {
+    i = Math.max(0, Math.min(S.length - 1, n));
+    S.forEach((s, k) => { s.classList.remove('on'); if (k === i) { void s.offsetWidth; s.classList.add('on'); } });
+    if (S[i].dataset.hit && !reduce) { const f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
+    if (S[i].dataset.hit) boom();
+    before = S.slice(0, i).reduce((a, s) => a + +s.dataset.t, 0);
+    clearTimeout(timer); cancelAnimationFrame(raf);
+    if (playing) {
+      t0 = performance.now();
+      timer = setTimeout(() => { if (i < S.length - 1) show(i + 1); else { playing = false; $('pp').textContent = 'Play'; stopDrone(); } }, +S[i].dataset.t);
+      const tick = () => { $('prog').style.width = Math.min(100, (before + performance.now() - t0) / total * 100) + '%'; raf = requestAnimationFrame(tick); }; tick();
+    } else $('prog').style.width = before / total * 100 + '%';
+  }
+  function begin(withSound) {
+    sound = withSound; $('snd').textContent = sound ? 'Sound off' : 'Sound on';
+    $('start').remove(); playing = true; $('pp').textContent = 'Pause';
+    if (sound) { audio().resume(); startDrone(); }
+    show(0);
+  }
+  $('playSound').onclick = () => begin(true);
+  $('playMute').onclick = () => begin(false);
+  $('pp').onclick = () => { playing = !playing; $('pp').textContent = playing ? 'Pause' : 'Play'; show(i); };
+  $('next').onclick = () => show(i + 1);
+  $('prev').onclick = () => show(i - 1);
+  $('replay').onclick = () => { playing = true; $('pp').textContent = 'Pause'; if (sound) startDrone(); show(0); };
+  $('snd').onclick = () => { sound = !sound; $('snd').textContent = sound ? 'Sound off' : 'Sound on'; if (sound) { audio().resume(); startDrone(); } else stopDrone(); };
+  $('fs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+  addEventListener('keydown', (e) => {
+    if ($('start')) { if (e.key === 'Enter') begin(false); return; }
+    if (e.key === 'ArrowRight') show(i + 1); if (e.key === 'ArrowLeft') show(i - 1);
+    if (e.key === ' ') { e.preventDefault(); $('pp').click(); }
+    if (e.key.toLowerCase() === 'f') $('fs').click();
+  });
+}
+</script>
+</body>
+</html>

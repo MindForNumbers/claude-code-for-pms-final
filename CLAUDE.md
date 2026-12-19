@@ -170,6 +170,7 @@ no jargon.
   the 45 tickets. Open: does Supply read the acceptance score?
 - Pages in 03-rewind: ping-synthesis.html, stress-test.html,
   dispatch-after-4-2.html.
+- The responder I picked: Vesper
 
 ### Module 4-5 findings (stack rank, models, brief)
 - Stack rank v3 (04-x-ray-vision/stack-rank-hypotheses.html, artifact

@@ -4,305 +4,301 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>4.3 prototype: Vesper and Dot</title>
-<meta name="claude:search" content="A clickable prototype of a dispatch app's next release, showing a responder's phone beside their handler's web console. Pick a scenario (a ping taken in time, a missed ping, a ping that never arrives, a quiet week) and flip between today's release and the proposed one to see the timer, a handler alert, delivery status and a fairer standing. Light page, phone mockup, navy and magenta accents.">
+<meta name="claude:search" content="A choose-your-own-adventure clickable prototype of a dispatch app's next release. Follow one responder's evening (a ping taken in time, missed, never delivered, turned down, a quiet week) and see his dark phone, his handler's phone alert and her web console, one screen at a time or all together, with a compare-to-today mode. Uncluttered, one big action per screen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;900&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE a working prototype for a director: click it and feel the difference
-   IDEA the same moment seen from both ends, Vesper's phone and Dot's console, today vs 4.3
-   PICTURE the phone's countdown beside Dot's alert appearing as the ping runs out
-   COLOUR AND TYPE white page, navy console header, magenta for a miss, blue for 4.3 additions, green for taken; Red Hat
-   LAYOUT controls row; phone left, console right; notes column below */
-:root{color-scheme:light;--bg:#f4f6fb;--ink:#0d1530;--mute:#4d5672;--navy:#0b1f4b;--hot:#d10f58;--fix:#2f5bd3;--ok:#0f8a5f;--warn:#b26b00;--line:#dde2ee;--card:#fff}
+/* VOICE a click-through for a director: one decision at a time, from the people it happens to
+   IDEA choose-your-own-adventure through Vesper's evening; each step shows the one screen that matters
+   PICTURE a dark phone ringing full screen with one huge Take button
+   COLOUR AND TYPE light page and console, near-black phone, green take, magenta urgency, blue 4.3 marks; Red Hat
+   LAYOUT story card with choices on top; view switcher; stage with one screen (or all, or 4.2 vs 4.3) */
+:root{color-scheme:light;--bg:#f4f6fb;--ink:#0d1530;--mute:#4d5672;--navy:#0b1f4b;--hot:#d10f58;--fix:#2f5bd3;--ok:#0f8a5f;--line:#dde2ee;--card:#fff;--ph:#0a0d14;--phi:#f2f4f8;--phm:#9aa3b8;--go:#22c55e;--alarm:#ff4d6d}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif}
 h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;margin:0;letter-spacing:-.02em;line-height:1.15}
-.wrap{max-width:1180px;margin:0 auto;padding:24px max(4vw,16px) 48px}
-header.top{background:var(--navy);color:#fff}
-header.top .wrap{padding-top:22px;padding-bottom:22px}
-.kick{font-size:13px;color:#b9c4e4}
-header h1{font-size:clamp(24px,3vw,34px);margin-top:6px}
-header p{margin:8px 0 0;color:#dfe5f5;max-width:80ch}
-.controls{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:flex-end;margin-bottom:22px}
-.grp .lab{font-size:13px;color:var(--mute);margin-bottom:6px}
-.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
-.seg button{font:inherit;font-size:15px;border:0;min-height:44px;padding:8px 14px;background:none;color:var(--ink);cursor:pointer;border-right:1px solid var(--line)}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--fix);outline-offset:2px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(4vw,16px)}
+header.top{background:var(--navy);color:#fff;padding:14px 0}
+header.top .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+header.top b{font:700 18px "Red Hat Display",system-ui,sans-serif}
+header.top span{font-size:13px;color:#b9c4e4}
+/* story card */
+.story{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px;margin:14px 0 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 24px;align-items:end}
+.story .step{font-size:13px;color:var(--mute)}
+.story h1{font-size:clamp(22px,2.6vw,30px);margin:4px 0 6px}
+.story p{margin:0;max-width:70ch;color:var(--mute)}
+.story .why{margin-top:8px;color:var(--fix);font-weight:500}
+.story .flipnote{margin-top:8px;color:var(--hot);font-weight:500}
+.choices{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.choices .q{font-size:13px;color:var(--mute);margin-right:4px}
+.choice{min-height:48px;padding:10px 18px;border-radius:12px;border:2px solid var(--navy);background:var(--navy);color:#fff;font-weight:700}
+.choice.alt{background:#fff;color:var(--navy)}
+.choice.back{border-color:var(--line);background:#fff;color:var(--mute);font-weight:500}
+/* view bar */
+.viewbar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{border:0;border-right:1px solid var(--line);background:none;min-height:44px;padding:8px 14px;font-size:15px;color:var(--ink)}
 .seg button:last-child{border-right:0}
 .seg button[aria-pressed=true]{background:var(--navy);color:#fff}
-.seg.rel button[aria-pressed=true][data-r="43"]{background:var(--fix)}
-button:focus-visible{outline:3px solid var(--fix);outline-offset:2px}
-.stage{display:grid;grid-template-columns:340px minmax(0,1fr);gap:28px;align-items:start}
+.cmp{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:15px}
+.cmp[aria-pressed=true]{border-color:var(--hot);color:var(--hot);font-weight:700}
+.cmp i{width:36px;height:20px;border-radius:10px;background:var(--line);position:relative;flex:none}
+.cmp i::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}
+.cmp[aria-pressed=true] i{background:var(--hot)}.cmp[aria-pressed=true] i::after{left:18px}
+/* stage */
+.stage{display:grid;gap:18px;padding-bottom:40px}
+.row{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;align-items:flex-start}
+.rowlab{font:700 14px "Red Hat Display",system-ui,sans-serif;text-align:center;margin-bottom:-6px}
+.rowlab.old{color:var(--hot)}.rowlab.new{color:var(--fix)}
+.dev{display:flex;flex-direction:column;align-items:center;gap:8px}
+.dev .cap{font-size:13px;color:var(--mute);text-align:center}
+.dev .cap b{color:var(--ink)}
 /* phone */
-.phone{width:320px;margin:0 auto;border-radius:44px;background:#0d1530;padding:14px;box-shadow:0 20px 50px rgba(13,21,48,.25)}
-.screen{background:#fff;border-radius:32px;min-height:600px;overflow:hidden;display:flex;flex-direction:column}
-.sbar{display:flex;justify-content:space-between;padding:12px 22px 6px;font-size:13px;font-weight:700}
-.app{padding:8px 18px 18px;flex:1;display:flex;flex-direction:column}
-.who{font:700 20px "Red Hat Display",system-ui,sans-serif}
-.who small{display:block;font:500 13px "Red Hat Text",system-ui,sans-serif;color:var(--mute)}
-.idle{flex:1;display:grid;place-items:center;text-align:center;color:var(--mute);font-size:15px}
-.ping{margin-top:14px;border:2px solid var(--navy);border-radius:18px;padding:16px}
-.ping .t{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-.ping h3{font-size:20px;margin:4px 0 2px}
-.ping .m{font-size:14px;color:var(--mute)}
-.clock{display:flex;align-items:baseline;gap:8px;margin-top:14px}
-.clock b{font:900 46px/1 "Red Hat Display",system-ui,sans-serif;font-variant-numeric:tabular-nums}
-.clock span{font-size:13px;color:var(--mute)}
-.cbar{height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden}
-.cbar i{display:block;height:100%;background:var(--navy);border-radius:5px}
-.low .clock b{color:var(--hot)}.low .cbar i{background:var(--hot)}
-.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
-.btns button{font:700 16px "Red Hat Display",system-ui,sans-serif;min-height:52px;border-radius:14px;border:0;cursor:pointer}
-.take{background:var(--ok);color:#fff}.no{background:#eef0f6;color:var(--ink)}
-.msg{margin-top:16px;border-radius:16px;padding:16px;font-size:15px}
-.msg h3{font-size:18px;margin-bottom:4px}
-.msg.ok{background:#e7f6ef}.msg.bad{background:#fde8ef}.msg.neutral{background:#eef0f6}
-.msg .new{display:block;margin-top:8px;color:var(--fix);font-weight:700}
-.stairs{margin-top:auto;font-size:13px;color:var(--mute);text-align:center;padding-top:14px}
+.phone{width:300px;border-radius:44px;background:#1b1f2a;padding:12px;box-shadow:0 18px 44px rgba(13,21,48,.25)}
+.scr{background:var(--ph);color:var(--phi);border-radius:34px;height:520px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.sb{display:flex;justify-content:space-between;padding:12px 24px 4px;font-size:13px;font-weight:700}
+.pbody{flex:1;display:flex;flex-direction:column;padding:10px 20px 22px}
+.clockbig{font:300 60px/1 "Red Hat Display",system-ui,sans-serif;text-align:center;margin-top:14px;letter-spacing:-.02em}
+.date{text-align:center;color:var(--phm);font-size:15px;margin-top:4px}
+.notif{margin-top:18px;background:rgba(255,255,255,.1);border-radius:18px;padding:12px 14px;font-size:14px}
+.notif .app{font-size:12px;color:var(--phm);text-transform:uppercase;letter-spacing:.06em;display:flex;justify-content:space-between}
+.notif b{display:block;font-size:15px;margin-top:2px}
+.empty{flex:1;display:grid;place-items:center;text-align:center;color:var(--phm);font-size:15px;padding:0 10px}
+.ring{background:radial-gradient(120% 70% at 50% 0%,#3a0d1a,var(--ph) 70%)}
+.tagp{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--alarm)}
+.ptitle{font:700 26px/1.1 "Red Hat Display",system-ui,sans-serif;margin:8px 0 4px}
+.pmeta{color:var(--phm);font-size:15px}
+.dial{margin:14px auto 0;width:150px;height:150px;border-radius:50%;display:grid;place-items:center;position:relative}
+.dial b{font:900 52px/1 "Red Hat Display",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.dial small{display:block;font-size:13px;color:var(--phm);text-align:center}
+.bigbtn{width:100%;min-height:72px;border:0;border-radius:20px;font:900 26px "Red Hat Display",system-ui,sans-serif;margin-top:auto}
+.go{background:var(--go);color:#04210f}
+.ghost{background:none;border:0;color:var(--phm);font-size:15px;min-height:44px;margin-top:8px;text-decoration:underline}
+.status{margin-top:auto;border-radius:16px;padding:12px 14px;background:rgba(255,255,255,.08);font-size:14.5px}
+.status.good{background:rgba(34,197,94,.16)}.status.warn{background:rgba(255,193,7,.16)}
+.status b{display:block;font-size:15px}
+.hero{font:700 22px "Red Hat Display",system-ui,sans-serif}
+.hero small{display:block;font:500 13px "Red Hat Text",system-ui,sans-serif;color:var(--phm)}
+.map{margin:12px 0;height:140px;border-radius:16px;background:linear-gradient(135deg,#1e2a3f,#14202f);position:relative;overflow:hidden}
+.map::before{content:"";position:absolute;left:18%;top:72%;width:62%;height:4px;background:var(--go);transform:rotate(-28deg);transform-origin:left;border-radius:2px}
+.map::after{content:"";position:absolute;right:16%;top:26%;width:16px;height:16px;border-radius:50%;background:var(--alarm);box-shadow:0 0 0 6px rgba(255,77,109,.25)}
+.eta{display:flex;justify-content:space-between;align-items:baseline}
+.eta b{font:900 34px "Red Hat Display",system-ui,sans-serif}
+.small{font-size:13px;color:var(--phm)}
+.done{background:#fff;color:var(--ph)}
+.nb{position:absolute;left:12px;right:12px;bottom:14px}
 /* console */
-.console{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.chead{background:var(--navy);color:#fff;padding:12px 18px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
-.chead b{font-family:"Red Hat Display",system-ui,sans-serif;font-size:17px}
-.chead span{font-size:13px;color:#b9c4e4}
-.cbody{padding:16px 18px;display:grid;gap:16px}
-.alert{border-radius:12px;padding:14px 16px;display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
-.alert.bad{background:#fde8ef;border-left:5px solid var(--hot)}
-.alert.warn{background:#fff4e0;border-left:5px solid var(--warn)}
-.alert .tx{flex:1 1 260px}
-.alert b{font-family:"Red Hat Display",system-ui,sans-serif;font-size:17px}
-.alert p{margin:2px 0 0;font-size:14.5px}
-.alert button{font:inherit;font-size:14px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer}
-.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--fix);border-radius:4px;padding:2px 6px;vertical-align:2px;margin-left:6px}
-.sec h3{font-size:15px;margin-bottom:8px}
-table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);font-size:14.5px;vertical-align:top}
-th{font-size:12.5px;color:var(--mute);font-weight:500}
-.chips{display:flex;flex-wrap:wrap;gap:4px}
-.chip{font-size:12px;border-radius:999px;padding:2px 8px;background:#eef0f6;white-space:nowrap}
-.chip.ok{background:#e7f6ef;color:var(--ok)}.chip.bad{background:#fde8ef;color:var(--hot)}.chip.fixc{background:#eaf0fd;color:var(--fix)}
-.empty{color:var(--mute);font-size:14.5px}
-.stand{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
-.meter{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0 4px}
-.meter i{display:block;height:100%;background:var(--fix);border-radius:6px;transition:width .4s}
-.meter.bad i{background:var(--hot)}
-.small{font-size:13.5px;color:var(--mute)}
-.big3{font:900 30px/1 "Red Hat Display",system-ui,sans-serif}
-.notes{margin-top:28px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
-.notes .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
-.notes h2{font-size:19px;margin-bottom:8px}
-.notes ul{margin:0;padding-left:20px}.notes li{margin:6px 0;font-size:15px}
-.speed{font-size:13px;color:var(--mute);margin-top:8px}
-@media(max-width:860px){.stage,.notes{grid-template-columns:minmax(0,1fr)}.stand{grid-template-columns:minmax(0,1fr)}}
+.console{width:min(560px,100%);background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(13,21,48,.08)}
+.chead{background:var(--navy);color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.chead b{font:700 17px "Red Hat Display",system-ui,sans-serif}.chead span{font-size:13px;color:#b9c4e4}
+.cbody{padding:18px;display:grid;gap:14px}
+.cstat{display:flex;align-items:center;gap:14px;font-size:20px}
+.dot{width:14px;height:14px;border-radius:50%;flex:none}
+.cstat b{font-family:"Red Hat Display",system-ui,sans-serif}
+.cline{font-size:16px;color:var(--mute)}
+.cbanner{border-radius:12px;padding:14px 16px;font-size:17px}
+.cbanner.bad{background:#fde8ef;border-left:6px solid var(--hot)}
+.cbanner.ok{background:#e7f6ef;border-left:6px solid var(--ok)}
+.cbanner.warn{background:#fff4e0;border-left:6px solid #b26b00}
+.cbanner.info{background:#eaf0fd;border-left:6px solid var(--fix)}
+.cbanner b{font-family:"Red Hat Display",system-ui,sans-serif}
+.cbtn{margin-top:10px;min-height:52px;padding:10px 20px;border-radius:12px;border:0;background:var(--hot);color:#fff;font:700 18px "Red Hat Display",system-ui,sans-serif}
+.trail{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:14px;border-radius:999px;padding:3px 10px;background:#eef0f6}
+.chip.ok{background:#e7f6ef;color:var(--ok)}.chip.bad{background:#fde8ef;color:var(--hot)}.chip.new{background:#eaf0fd;color:var(--fix)}
+.cempty{color:var(--mute);font-size:16px}
+.n43{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;color:#fff;background:var(--fix);border-radius:4px;padding:1px 6px;vertical-align:2px;margin-left:6px}
+@media(max-width:760px){.story{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.ring .dial{animation:pulse 1.2s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 0 14px rgba(255,77,109,.12)}}}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap">
-  <div class="kick">Rook Dispatch · 4.3 prototype · goes with brief.md</div>
-  <h1>The same ping, from Vesper's phone and Dot's console</h1>
-  <p>Pick a moment, then flip between today (4.2) and the proposed 4.3. Tap Take or Turn down on the phone, or let the clock run out. Time runs 6× faster here.</p>
-</div></header>
-
+<header class="top"><div class="wrap"><b>Rook Dispatch · 4.3 prototype</b><span>Vesper (responder) and Aunt Dot (his handler) · goes with brief.md</span></div></header>
 <div class="wrap">
-  <div class="controls">
-    <div class="grp"><div class="lab">Release</div>
-      <div class="seg rel" role="group" aria-label="Release">
-        <button type="button" data-r="42" aria-pressed="false">Today: 4.2</button>
-        <button type="button" data-r="43" aria-pressed="true">Proposed: 4.3</button>
-      </div></div>
-    <div class="grp"><div class="lab">Moment</div>
-      <div class="seg" role="group" aria-label="Moment" id="moments">
-        <button type="button" data-m="race" aria-pressed="true">1 · The stairs race</button>
-        <button type="button" data-m="lost" aria-pressed="false">2 · A ping that never arrives</button>
-        <button type="button" data-m="quiet" aria-pressed="false">3 · The quiet week</button>
-      </div></div>
-    <div class="grp"><div class="lab">&nbsp;</div>
-      <div class="seg"><button type="button" id="send">Send a ping</button></div></div>
-  </div>
-
-  <div class="stage">
-    <div>
-      <div class="phone" aria-label="Vesper's phone"><div class="screen">
-        <div class="sbar"><span id="ptime">7:42</span><span>●●● 5G</span></div>
-        <div class="app">
-          <div class="who">Vesper<small>On call · Old Town</small></div>
-          <div id="phone" style="flex:1;display:flex;flex-direction:column"></div>
-          <div class="stairs" id="stairs"></div>
-        </div>
-      </div></div>
-      <p class="speed" style="text-align:center">Vesper's phone app</p>
+  <section class="story" aria-live="polite">
+    <div><div class="step" id="step"></div><h1 id="title"></h1><p id="text"></p><p class="why" id="why"></p><p class="flipnote" id="flipnote" hidden></p></div>
+    <div></div>
+    <div class="choices" id="choices"></div>
+  </section>
+  <div class="viewbar">
+    <div class="seg" role="group" aria-label="Which screen" id="views">
+      <button type="button" data-v="hero">Vesper's phone</button>
+      <button type="button" data-v="dotph">Dot's phone</button>
+      <button type="button" data-v="console">Dot's console</button>
+      <button type="button" data-v="all">All screens</button>
     </div>
-
-    <div class="console" aria-label="Dot's console">
-      <div class="chead"><b>Handler console · Aunt Dot</b><span>Responder: Vesper · Old Town</span></div>
-      <div class="cbody">
-        <div id="alertbox" aria-live="polite"></div>
-        <div class="sec"><h3>Pings tonight <span id="logtag"></span></h3><div id="log"></div></div>
-        <div class="sec"><h3>Vesper's place in line <span id="standtag"></span></h3><div id="stand"></div></div>
-      </div>
-    </div>
+    <button type="button" class="cmp" id="cmp" aria-pressed="false"><i aria-hidden="true"></i>Compare with today (4.2)</button>
   </div>
-
-  <div class="notes">
-    <div class="card"><h2>What 4.3 changes here</h2><ul>
-      <li><b>Time to answer: 90 seconds</b> (test range 75–90), and the clock starts when the phone <i>shows</i> the ping, not when we send it.</li>
-      <li><b>Dot hears about a miss</b> before the job moves on, and can pass it on straight away.</li>
-      <li><b>Delivery is visible:</b> sent, arrived, shown, for every ping. A ping that never arrives is flagged, not silent.</li>
-      <li><b>A miss costs less than a no,</b> and Vesper's place in line recovers on its own. The four quiet responders are reset once their phones check out.</li>
-    </ul></div>
-    <div class="card"><h2>Open design questions</h2><ul>
-      <li>How long should the job wait after Dot's alert? This prototype uses 15 seconds; Sofia and Marcus to decide.</li>
-      <li>Should responders see their own place in line, or only handlers? Shown to Dot only here.</li>
-      <li>Wording for "your phone didn't get a ping" needs Support (Nadia) and engineering (Wen).</li>
-      <li>Nothing here shows or assumes anyone's real identity (Security Policy 4.1).</li>
-    </ul></div>
-  </div>
+  <main class="stage" id="stage"></main>
 </div>
 
 <script>
 {
-  const SPEED = 6;
-  const st = { rel: '43', m: 'race', phase: 'idle', left: 0, hold: 0, log: [], score: 0.62, quietDays: 0, timer: null, sent: 0 };
+  // ---------- screen builders ----------
+  const SB = (t) => `<div class="sb"><span>${t}</span><span>●●● 5G</span></div>`;
+  const phone = (inner, cls = '') => `<div class="phone"><div class="scr ${cls}">${inner}</div></div>`;
+  const lock = (t, notifs = '', extra = '') => phone(`${SB('')}<div class="pbody"><div class="clockbig">${t}</div><div class="date">Thursday 3 September</div>${notifs}${extra}</div>`);
+  const notif = (app, title, body, when = 'now') => `<div class="notif"><div class="app"><span>${app}</span><span>${when}</span></div><b>${title}</b>${body}</div>`;
+  const ringing = (secs, total, note) => {
+    const pct = secs / total * 360;
+    return phone(`${SB('7:42')}<div class="pbody"><span class="tagp">● Callout · 5 min away</span><div class="ptitle">Flooding at Old Mill Lane</div><div class="pmeta">Old Town · aquatic</div>
+      <div class="dial" style="background:conic-gradient(var(--alarm) ${pct}deg,rgba(255,255,255,.1) 0)"><div style="width:128px;height:128px;border-radius:50%;background:var(--ph);display:grid;place-items:center"><div><b>${secs}</b><small>seconds</small></div></div></div>
+      <p class="small" style="text-align:center;margin:10px 0 0">${note}</p>
+      <button type="button" class="bigbtn go" data-go="taken">Take</button>
+      <button type="button" class="ghost" data-go="declined">Turn down</button></div>`, 'ring');
+  };
+  const app = (inner) => phone(`${SB('7:42')}<div class="pbody"><div class="hero">Vesper<small>On call · Old Town</small></div>${inner}</div>`);
+  const dotLock = (t, n = '') => lock(t, n);
+  const con = (status, color, banner = '', trail = '', foot = '') => `<div class="console"><div class="chead"><b>Aunt Dot · handler console</b><span>Vesper · Old Town</span></div><div class="cbody">
+    <div class="cstat"><span class="dot" style="background:${color}"></span><b>${status}</b></div>${banner}
+    ${trail ? `<div><div class="cline" style="margin-bottom:6px">Tonight's ping</div><div class="trail">${trail}</div></div>` : ''}${foot}</div></div>`;
+  const ch = (c, t) => `<span class="chip ${c}">${t}</span>`;
+  const delivered = ch('new', 'Sent 7:42:00') + ch('new', 'Arrived +3s') + ch('new', 'On screen +4s');
+  const NO42 = '<p class="cempty">Today\'s console shows nothing here.</p>';
+
+  // ---------- story ----------
+  const N = {
+    start: { t: 'An Old Town callout comes in', step: 'Start · 7:42pm',
+      x: 'Vesper is upstairs. Dot is at the kitchen counter. The ping goes to Vesper first, because he\'s 5 minutes away and back in line.',
+      why: '4.3: the ping rings like a phone call, full screen, even on the lock screen. 90 seconds to answer, counted from when it appears.',
+      flip: 'Today: a normal notification, 60 seconds counted from when it was sent, and he has to unlock and open the app to answer.',
+      focus: 'hero',
+      s43: { hero: ringing(88, 90, 'Take straight from the lock screen'), dotph: dotLock('7:42', notif('Rook Dispatch', 'Old Town callout sent to Vesper', 'You\'ll hear if he misses it.')), console: con('Ping ringing on his phone', '#2f5bd3', '', delivered) },
+      s42: { hero: lock('7:42', notif('Rook Dispatch', 'New callout', 'Tap to view. 54s left', 'now')), dotph: dotLock('7:42'), console: con('On call', '#0f8a5f', '<p class="cempty">A small chime. No detail.</p>') },
+      next: [['taken', 'He grabs it in time'], ['missed', 'He\'s on the stairs: it runs out', 1], ['lost', 'It never reaches his phone', 1], ['declined', 'He turns it down', 1]] },
+
+    taken: { t: 'One tap: Vesper\'s on it', step: 'Taken',
+      x: 'He tapped Take from the lock screen. Directions open at once, and Dot sees it without asking.',
+      why: '4.3: one tap to take. Dot gets "on his way" and an ETA on her phone, so she isn\'t shouting up the stairs.',
+      flip: 'Today: unlock, open, tap Accept (three steps), and Dot only sees "Assigned" on the console.',
+      focus: 'hero',
+      s43: { hero: app(`<div class="map" aria-label="Route to Old Mill Lane"></div><div class="eta"><div><div class="small">Arrive by</div><b>7:48</b></div><div class="small">5 min · 1.9 km</div></div><button type="button" class="bigbtn go" data-go="arrived" style="margin-top:18px">I'm here</button>`),
+        dotph: dotLock('7:42', notif('Rook Dispatch', 'Vesper is on his way', 'Flooding at Old Mill Lane · arrives by 7:48')),
+        console: con('On his way · arrives by 7:48', '#0f8a5f', '<div class="cbanner ok"><b>Vesper took it</b> in 9 seconds.</div>', delivered + ch('ok', 'Taken +9s')) },
+      s42: { hero: app('<div class="empty">Accepted.<br>Open your maps app for directions.</div>'), dotph: dotLock('7:42'), console: con('Assigned', '#0f8a5f', NO42) },
+      next: [['arrived', 'He gets there']] },
+
+    arrived: { t: 'On scene', step: 'Arrived · 7:47pm',
+      x: 'One tap when he gets there. The phone shows a single button for when it\'s over.',
+      why: 'One big action per screen. Nothing to read while he\'s working.',
+      flip: 'Today: Dot still only sees "Assigned". She can\'t tell if he got there.',
+      focus: 'hero',
+      s43: { hero: app('<div class="empty"><div><div class="hero">On scene</div><div class="small">Flooding at Old Mill Lane · since 7:47</div></div></div><button type="button" class="bigbtn done" data-go="done">Job done</button>'),
+        dotph: dotLock('7:47', notif('Rook Dispatch', 'Vesper is on scene', 'Old Mill Lane · 7:47')),
+        console: con('On scene since 7:47', '#0f8a5f', '', delivered + ch('ok', 'Taken +9s') + ch('ok', 'On scene 7:47')) },
+      s42: { hero: app('<div class="empty">Accepted.</div>'), dotph: dotLock('7:47'), console: con('Assigned', '#0f8a5f', NO42) },
+      next: [['done', 'Job\'s done']] },
+
+    done: { t: 'Done. Back on call.', step: 'Ending: a good evening',
+      x: 'Vesper\'s back on call. Every taken ping moves him up the line for Old Town.',
+      why: 'He sees a plain status line, not a score.',
+      flip: 'Today: no status line. He can\'t tell if he\'s first in line or forgotten.',
+      focus: 'hero', end: true,
+      s43: { hero: app('<div class="empty">No pings right now.</div><div class="status good"><b>You\'re first in line for Old Town</b>Thanks for tonight.</div>'),
+        dotph: dotLock('8:20', notif('Rook Dispatch', 'Vesper finished Old Mill Lane', 'Back on call.')),
+        console: con('On call · first in line for Old Town', '#0f8a5f', '', delivered + ch('ok', 'Taken +9s') + ch('ok', 'Done 8:18')) },
+      s42: { hero: app('<div class="empty">No pings right now.</div>'), dotph: dotLock('8:20'), console: con('On call', '#0f8a5f') } },
+
+    missed: { t: 'Time runs out. Dot is told straight away.', step: 'Missed',
+      x: 'Vesper\'s on the stairs. The 90 seconds run out. Before the job moves on, Dot\'s phone buzzes with one big button.',
+      why: '4.3: Dot hears about a miss on her own phone, not through a ceiling. If she does nothing, it passes on in 15 seconds, so nobody waiting for help is held up.',
+      flip: 'Today: the ping vanishes after 60 seconds. Dot is never told, and the miss counts the same as a turn-down.',
+      focus: 'dotph',
+      s43: { hero: app('<div class="empty"><div><div class="hero" style="color:var(--alarm)">Time\'s up</div><div class="small" style="margin-top:6px">Dot has been told. If she rings you again, it\'ll ring here.</div></div></div><div class="status"><b>A miss counts for less than a turn-down</b></div>'),
+        dotph: lock('7:43', `<div class="notif" style="background:rgba(255,77,109,.22)"><div class="app"><span>Rook Dispatch</span><span>now</span></div><b>Vesper missed an Old Town ping</b>Passes on in 15s</div><button type="button" class="bigbtn go" data-go="ring" style="margin-top:18px">Ring him again</button>`),
+        console: con('Missed a ping', '#d10f58', '<div class="cbanner bad"><b>Vesper missed an Old Town ping.</b><br>Passes on to the next responder in 15s.<br><button type="button" class="cbtn" data-go="ring">Ring him again</button></div>', delivered + ch('bad', 'Missed at 90s')) },
+      s42: { hero: app('<div class="empty">This ping went to someone else.<br><br>It counts as a turn-down.</div>'), dotph: dotLock('7:43'), console: con('On call', '#0f8a5f', NO42) },
+      next: [['ring', 'Dot taps Ring him again'], ['passed', 'Dot doesn\'t see it in time', 1]] },
+
+    ring: { t: 'Ring him again', step: 'Second chance',
+      x: 'One tap from Dot. Vesper\'s phone rings again, louder, with 30 more seconds.',
+      why: 'Uses Dot\'s own ask: she knows when he\'s on his way.',
+      flip: 'Today: there is no way for Dot to do this.',
+      focus: 'hero',
+      s43: { hero: ringing(30, 30, 'Dot rang you again · louder'), dotph: dotLock('7:43', notif('Rook Dispatch', 'Ringing Vesper again', '30 seconds')), console: con('Ringing again · 30s', '#2f5bd3', '<div class="cbanner info">You rang him again at 7:43.</div>', ch('new', 'Sent 7:42:00') + ch('bad', 'No answer') + ch('new', 'Rung again by Dot')) },
+      s42: { hero: app('<div class="empty">No pings right now.</div>'), dotph: dotLock('7:43'), console: con('On call', '#0f8a5f', NO42) },
+      next: [['taken', 'He takes it this time'], ['passed', 'Still no answer', 1]] },
+
+    passed: { t: 'It goes to the next responder', step: 'Ending: passed on',
+      x: 'The callout moves on to The Drift, 14 minutes away. Vesper gets a short, fair note.',
+      why: '4.3: a miss costs less than a turn-down, and his place in line comes back on its own.',
+      flip: 'Today: a miss costs as much as a no and never recovers. A few of these in August sank him for weeks.',
+      focus: 'hero', end: true,
+      s43: { hero: app('<div class="empty">No pings right now.</div><div class="status"><b>You missed 1 ping tonight</b>Misses count for less than a turn-down. You\'re still near the front for Old Town.</div>'), dotph: dotLock('7:44', notif('Rook Dispatch', 'Passed on to The Drift', 'Old Mill Lane · 14 min away')), console: con('On call', '#0f8a5f', '<div class="cbanner info">Passed on to The Drift.</div>', delivered + ch('bad', 'Missed') + ch('', 'Passed on')) },
+      s42: { hero: app('<div class="empty">No pings right now.</div>'), dotph: dotLock('7:44'), console: con('On call', '#0f8a5f', NO42) } },
+
+    lost: { t: 'The ping never reaches his phone', step: 'Not delivered',
+      x: 'Vesper\'s phone stays silent. This time we know: the system sees the ping was sent but never arrived, and tells Dot at once.',
+      why: '4.3: delivery is tracked for every ping (sent, arrived, on screen). A silent phone is flagged, not counted against him.',
+      flip: 'Today: nobody can see it. It looks like Vesper ignored it, and his score drops.',
+      focus: 'dotph',
+      s43: { hero: lock('7:42'), dotph: lock('7:42', `<div class="notif" style="background:rgba(255,193,7,.2)"><div class="app"><span>Rook Dispatch</span><span>now</span></div><b>Vesper's phone didn't get a ping</b>Ask him to open the app. Passes on in 15s</div><button type="button" class="bigbtn go" data-go="ring" style="margin-top:18px">Ring him again</button>`),
+        console: con('Phone not receiving', '#b26b00', '<div class="cbanner warn"><b>Ping sent at 7:42 never arrived.</b><br>Logged for engineering. Not counted against Vesper.<br><button type="button" class="cbtn" data-go="ring">Ring him again</button></div>', ch('new', 'Sent 7:42:00') + ch('bad', 'Never arrived')) },
+      s42: { hero: lock('7:42'), dotph: dotLock('7:42'), console: con('On call', '#0f8a5f', NO42) },
+      next: [['ring', 'Dot rings him again: it gets through'], ['lostend', 'It passes on', 1]] },
+
+    lostend: { t: 'Next morning: a clear fix', step: 'Ending: phone check',
+      x: 'Vesper opens the app and sees why, in one line, with one thing to do.',
+      why: 'This is the check we run before resetting the four quiet responders.',
+      flip: 'Today: silence. Weeks later, a "my phone never goes off" ticket.',
+      focus: 'hero', end: true,
+      s43: { hero: app('<div class="empty">No pings right now.</div><div class="status warn"><b>Your phone missed 1 ping last night</b>Check notifications are on for Rook.</div><button type="button" class="bigbtn go" style="margin-top:12px;min-height:60px;font-size:20px">Check now</button>'), dotph: dotLock('8:05', notif('Rook Dispatch', 'Vesper\'s phone checked', 'Notifications back on.', '8:05am')), console: con('On call · phone checked', '#0f8a5f', '', ch('new', 'Sent 7:42pm') + ch('bad', 'Never arrived') + ch('ok', 'Phone checked 8:05am')) },
+      s42: { hero: app('<div class="empty">No pings right now.</div>'), dotph: dotLock('8:05'), console: con('On call', '#0f8a5f', NO42) } },
+
+    declined: { t: 'He turns it down', step: 'Ending: turned down',
+      x: 'One tap. It moves to the next responder straight away, and Dot sees why it moved.',
+      why: 'Turning down stays quick and fair. Nothing changes here except clearer status for Dot.',
+      flip: 'Today: the same for Vesper. Dot sees nothing.',
+      focus: 'console', end: true,
+      s43: { hero: app('<div class="empty">Turned down.<br>It\'s gone to the next responder.</div>'), dotph: dotLock('7:42'), console: con('On call', '#0f8a5f', '<div class="cbanner info">Vesper turned down Old Mill Lane. Passed on.</div>', delivered + ch('', 'Turned down')) },
+      s42: { hero: app('<div class="empty">Turned down.</div>'), dotph: dotLock('7:42'), console: con('On call', '#0f8a5f', NO42) } },
+
+    quiet: { t: 'After a quiet week', step: 'Start · a week in September',
+      x: 'Vesper\'s pings stopped in August. In 4.3 his phone was checked and he was put back in line.',
+      why: 'He and Dot both get a plain reason, so a quiet spell isn\'t a mystery.',
+      flip: 'Today: six days with no pings, no reason, and he\'s last in line even in Old Town.',
+      focus: 'hero',
+      s43: { hero: app('<div class="empty">No pings right now.</div><div class="status good"><b>You\'re back in line for Old Town</b>Your phone checked out on Monday.</div>'), dotph: dotLock('7:30', notif('Rook Dispatch', 'Vesper is back in line', 'First in line for Old Town again.', 'Mon')), console: con('On call · first in line for Old Town', '#0f8a5f', '<div class="cbanner info">Back in line after his phone check on Monday.</div>') },
+      s42: { hero: app('<div class="empty">No pings in 6 days.</div>'), dotph: dotLock('7:30'), console: con('On call', '#0f8a5f', '<p class="cempty">No pings in 6 days. No reason shown.</p>') },
+      next: [['start', 'An Old Town callout comes in']] },
+  };
+  const ENDS = [['start', 'Start again'], ['quiet', 'Try the quiet week', 1]];
+  const LAB = { hero: ['Vesper\'s phone', 'the responder'], dotph: ['Dot\'s phone', 'the handler'], console: ['Dot\'s console', 'kitchen counter'] };
+
+  // ---------- state ----------
+  let cur = 'start', view = null, compare = false, hist = [];
   const $ = (id) => document.getElementById(id);
-  const fmt = (s) => { const t = 19 * 3600 + 42 * 60 + s; const h = Math.floor(t / 3600) % 12 || 12, mm = Math.floor(t / 60) % 60, ss = t % 60; return `${h}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}pm`; };
-  const is43 = () => st.rel === '43';
-  const WINDOW = () => is43() ? 90 : 60;
-  const ARRIVE = 3, SHOWN = 6;
-
-  function reset() {
-    clearInterval(st.timer); st.timer = null;
-    st.phase = 'idle'; st.log = []; st.hold = 0; st.clockT = 0;
-    if (st.m === 'quiet') { st.score = is43() ? 0.5 : 0; st.quietDays = is43() ? 0 : 6; }
-    else { st.score = 0.62; st.quietDays = 0; }
-    render();
+  function dev(n, k, ver) {
+    return `<div class="dev">${n[ver][k]}<div class="cap"><b>${LAB[k][0]}</b> · ${LAB[k][1]}</div></div>`;
   }
-
-  function send() {
-    if (st.phase === 'ping' || st.phase === 'hold' || st.phase === 'transit') return;
-    clearInterval(st.timer);
-    if (st.m === 'quiet' && !is43()) { st.phase = 'elsewhere'; st.quietDays = 6; render(); return; }
-    const lost = st.m === 'lost';
-    const row = { sentAt: st.clockT, arrived: null, shown: null, outcome: null };
-    st.log.unshift(row); st.cur = row; st.phase = 'transit'; st.t = 0;
-    st.timer = setInterval(tick, 1000 / SPEED);
-    render();
-  }
-
-  function tick() {
-    st.t++; st.clockT++;
-    const r = st.cur;
-    if (st.phase === 'transit') {
-      if (st.m === 'lost') {
-        if (st.t >= WINDOW()) { r.outcome = 'missed'; finishMiss(true); }
-      } else {
-        if (st.t === ARRIVE) r.arrived = st.clockT;
-        if (st.t === SHOWN) { r.shown = st.clockT; st.phase = 'ping'; st.left = is43() ? WINDOW() : WINDOW() - SHOWN; }
-      }
-    } else if (st.phase === 'ping') {
-      st.left--;
-      if (st.left <= 0) { r.outcome = 'missed'; finishMiss(false); }
-    } else if (st.phase === 'hold') {
-      st.hold--;
-      if (st.hold <= 0) passOn();
-    }
-    render();
-  }
-
-  function finishMiss(lost) {
-    st.score = Math.max(0, st.score - (is43() ? 0.04 : 0.12));
-    if (is43()) { st.phase = 'hold'; st.hold = 15; st.lost = lost; }
-    else { st.phase = 'missed'; st.lost = lost; clearInterval(st.timer); }
-  }
-  function passOn() { st.phase = 'missed'; clearInterval(st.timer); st.cur.passed = true; render(); }
-  function answer(o) {
-    if (st.phase !== 'ping') return;
-    clearInterval(st.timer);
-    st.cur.outcome = o; st.cur.answeredIn = (is43() ? WINDOW() : WINDOW() - SHOWN) - st.left;
-    st.score = o === 'taken' ? Math.min(1, st.score + 0.08) : Math.max(0, st.score - 0.12);
-    if (o === 'taken') st.quietDays = 0;
-    st.phase = o; render();
-  }
-
-  function phoneHTML() {
-    const p = st.phase;
-    if (p === 'idle' || p === 'transit' || (st.lost && (p === 'hold' || p === 'missed'))) {
-      let extra = '';
-      if (st.m === 'quiet' && p === 'idle') extra = st.quietDays ? `<br><br><b>${st.quietDays} days</b> since your last ping.` : '<br><br>You\'re back in line for Old Town.';
-      return `<div class="idle"><div>No pings right now.${extra}</div></div>`;
-    }
-    if (p === 'ping') {
-      const total = is43() ? WINDOW() : WINDOW() - SHOWN;
-      const low = st.left <= 15 ? ' low' : '';
-      return `<div class="ping${low}"><div class="t">Callout · 5 min away</div><h3>Flooding at Old Mill Lane</h3><div class="m">Old Town · aquatic</div>
-        <div class="clock"><b>${st.left}s</b><span>to answer${is43() ? '' : ' (60s started before it reached you)'}</span></div>
-        <div class="cbar"><i style="width:${(st.left / WINDOW()) * 100}%"></i></div>
-        <div class="btns"><button type="button" class="take" data-a="taken">Take it</button><button type="button" class="no" data-a="turned down">Turn down</button></div></div>`;
-    }
-    if (p === 'taken') return `<div class="msg ok"><h3>You're on it</h3>Old Mill Lane, 5 minutes. Dot can see you're moving.</div>`;
-    if (p === 'turned down') return `<div class="msg neutral"><h3>Turned down</h3>It's gone to the next responder.</div>`;
-    if (p === 'hold') return `<div class="msg bad"><h3>Time ran out</h3>Dot has been told, and the job moves on shortly.<span class="new">A miss counts for less than a turn-down.</span></div>`;
-    if (p === 'missed') return `<div class="msg bad"><h3>This ping went to someone else</h3>${is43() ? 'You ran out of time.<span class="new">Dot has been told. A miss counts for less than a turn-down.</span>' : 'It counts the same as turning it down.'}</div>`;
-    return '';
-  }
-
-  function alertHTML() {
-    const p = st.phase;
-    if (!is43()) {
-      if (p === 'elsewhere') return `<p class="empty">An Old Town callout just went to a responder 14 minutes away. Vesper and Dot never knew it existed.</p>`;
-      if (p === 'missed' && !st.lost) return `<p class="empty">No alert. Dot finds out only if Vesper tells her, or if she checks the list below.</p>`;
-      if (p === 'missed' && st.lost) return `<p class="empty">No alert. To Dot it looks like any other miss. Nobody can see that the ping never reached his phone.</p>`;
-      return '';
-    }
-    if ((p === 'hold' || p === 'missed') && st.lost) {
-      return `<div class="alert warn"><div class="tx"><b>Vesper's phone didn't get a ping</b><span class="tag">4.3</span><p>Sent at ${fmt(st.cur.sentAt)}, never arrived. Ask him to check the app is open and signed in. Logged for engineering.</p>${p === 'hold' ? `<p class="small">Goes to the next responder in ${st.hold}s.</p>` : '<p class="small">Sent to the next responder.</p>'}</div>${p === 'hold' ? '<button type="button" id="pass">Pass it on now</button>' : ''}</div>`;
-    }
-    if (p === 'hold') return `<div class="alert bad"><div class="tx"><b>Vesper missed a ping · Old Town</b><span class="tag">4.3</span><p>Flooding at Old Mill Lane. It reached his phone at ${fmt(st.cur.arrived)} and ran out of time.</p><p class="small">Goes to the next responder in ${st.hold}s.</p></div><button type="button" id="pass">Pass it on now</button></div>`;
-    if (p === 'missed') return `<div class="alert bad"><div class="tx"><b>Vesper missed a ping · Old Town</b><span class="tag">4.3</span><p>Sent to the next responder.</p></div></div>`;
-    if (p === 'taken') return `<div class="alert" style="background:#e7f6ef;border-left:5px solid var(--ok)"><div class="tx"><b>Vesper took Old Mill Lane</b><p>Answered in ${st.cur.answeredIn}s.</p></div></div>`;
-    return '';
-  }
-
-  function logHTML() {
-    if (!st.log.length) return `<p class="empty">No pings yet. Press "Send a ping".</p>`;
-    const rows = st.log.map((r) => {
-      let chips;
-      if (is43()) {
-        chips = `<span class="chip fixc">Sent ${fmt(r.sentAt)}</span>` +
-          (r.arrived != null ? `<span class="chip fixc">Arrived +${r.arrived - r.sentAt}s</span>` : (st.m === 'lost' && r.outcome ? '<span class="chip bad">Never arrived</span>' : '<span class="chip">Arriving…</span>')) +
-          (r.shown != null ? `<span class="chip fixc">Shown +${r.shown - r.sentAt}s</span>` : '');
-      } else chips = `<span class="chip">Sent ${fmt(r.sentAt)}</span>`;
-      const o = r.outcome === 'taken' ? '<span class="chip ok">Taken</span>' : r.outcome === 'missed' ? '<span class="chip bad">Missed</span>' : r.outcome === 'turned down' ? '<span class="chip">Turned down</span>' : '<span class="chip">Waiting</span>';
-      return `<tr><td>Old Mill Lane</td><td><div class="chips">${chips}</div></td><td>${o}</td></tr>`;
-    }).join('');
-    return `<table><thead><tr><th>Callout</th><th>Delivery</th><th>Outcome</th></tr></thead><tbody>${rows}</tbody></table>`;
-  }
-
-  function standHTML() {
-    const pct = Math.round(st.score * 100);
-    const first = st.score >= 0.4 ? 'First in line for Old Town' : st.score >= 0.2 ? 'Behind nearby responders' : 'Last in line, even in Old Town';
-    if (!is43()) return `<div class="stand"><div><div class="small">Place in line (score)</div><div class="meter bad"><i style="width:${pct}%"></i></div><div class="small">${first}. A miss costs as much as a no, and it never recovers on its own.</div></div><div><div class="small">Since last ping</div><div class="big3">${st.quietDays ? st.quietDays + ' days' : '—'}</div><div class="small">${st.quietDays ? 'No explanation on screen. Dot only notices because he\'s home all week.' : ''}</div></div></div>`;
-    const rec = st.score < 0.5 ? `Recovering: back to the middle in about ${Math.ceil((0.5 - st.score) / 0.025)} days, even with no pings.` : 'Steady.';
-    return `<div class="stand"><div><div class="small">Place in line</div><div class="meter"><i style="width:${pct}%"></i></div><div class="small">${first}. ${rec}</div></div><div><div class="small">This week</div><div class="big3">${st.log.filter((r) => r.outcome === 'taken').length} taken · ${st.log.filter((r) => r.outcome === 'missed').length} missed</div><div class="small">${st.m === 'quiet' ? 'Reset after his phone was checked. Visible to Dot so a quiet spell has a reason.' : 'A missed ping costs less than a turn-down.'}</div></div></div>`;
-  }
-
   function render() {
-    $('phone').innerHTML = phoneHTML();
-    $('alertbox').innerHTML = alertHTML();
-    $('log').innerHTML = logHTML();
-    $('stand').innerHTML = standHTML();
-    $('logtag').innerHTML = is43() ? '<span class="tag">4.3 delivery status</span>' : '';
-    $('standtag').innerHTML = is43() ? '<span class="tag">4.3 fairer rule</span>' : '';
-    $('ptime').textContent = fmt(st.clockT).replace(/:\d\dpm/, '');
-    const stairs = { race: 'Vesper is upstairs. Dot hears the buzz and shouts. Wait about 55 seconds before tapping Take: in 4.2 it's already gone, in 4.3 there's time left.', lost: 'This ping never reaches the phone. Watch what Dot can see.', quiet: is43() ? 'In 4.3 Vesper has been reset after his phone was checked.' : 'Vesper\'s score hit zero in August. Send a ping and see where an Old Town callout goes now.' };
-    $('stairs').textContent = stairs[st.m];
-    document.querySelectorAll('.rel button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.r === st.rel)));
-    document.querySelectorAll('#moments button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === st.m)));
+    const n = N[cur], v = view || n.focus;
+    $('step').textContent = n.step; $('title').textContent = n.t; $('text').textContent = n.x;
+    $('why').textContent = n.why;
+    $('flipnote').hidden = !compare; $('flipnote').textContent = n.flip;
+    const nx = n.end ? ENDS : n.next;
+    $('choices').innerHTML = `<span class="q">${n.end ? 'The end of this path.' : 'What happens next?'}</span>` +
+      nx.map(([k, l, alt]) => `<button type="button" class="choice${alt ? ' alt' : ''}" data-go="${k}">${l}</button>`).join('') +
+      (hist.length ? '<button type="button" class="choice back" data-back="1">Back</button>' : '');
+    document.querySelectorAll('#views button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+    $('cmp').setAttribute('aria-pressed', String(compare));
+    const keys = v === 'all' ? ['hero', 'dotph', 'console'] : [v];
+    const row = (ver) => `<div class="row">${keys.map((k) => dev(n, k, ver)).join('')}</div>`;
+    if (!compare) $('stage').innerHTML = row('s43');
+    else if (v === 'all') $('stage').innerHTML = `<div class="rowlab new">Proposed: 4.3</div>${row('s43')}<div class="rowlab old">Today: 4.2</div>${row('s42')}`;
+    else $('stage').innerHTML = `<div class="row">${['s43', 's42'].map((ver) => `<div><div class="rowlab ${ver === 's43' ? 'new' : 'old'}" style="margin-bottom:10px">${ver === 's43' ? 'Proposed: 4.3' : 'Today: 4.2'}</div>${dev(n, v, ver)}</div>`).join('')}</div>`;
+    if (compare) $('stage').querySelectorAll('.rowlab.old ~ .row [data-go], .rowlab.old + .dev [data-go]').forEach((b) => b.removeAttribute('data-go'));
   }
-
-  document.querySelector('.rel').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { st.rel = b.dataset.r; reset(); } });
-  $('moments').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { st.m = b.dataset.m; st.lost = false; reset(); } });
-  $('send').addEventListener('click', () => { st.lost = false; send(); });
-  $('phone').addEventListener('click', (e) => { const b = e.target.closest('button[data-a]'); if (b) answer(b.dataset.a); });
-  $('alertbox').addEventListener('click', (e) => { if (e.target.id === 'pass') passOn(); });
-  reset();
+  function go(k) { if (!N[k]) return; hist.push(cur); cur = k; if (view !== 'all') view = null; render(); scrollTo({ top: 0, behavior: 'smooth' }); }
+  document.addEventListener('click', (e) => {
+    const g = e.target.closest('[data-go]'); if (g) { go(g.dataset.go); return; }
+    if (e.target.closest('[data-back]')) { cur = hist.pop(); if (view !== 'all') view = null; render(); return; }
+    const vb = e.target.closest('#views button'); if (vb) { view = vb.dataset.v; render(); return; }
+    if (e.target.closest('#cmp')) { compare = !compare; render(); }
+  });
+  render();
 }
 </script>
 </body>

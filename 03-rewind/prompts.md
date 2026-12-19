@@ -39,8 +39,8 @@ Ok, before we push put together a 2 sentence pitch on what the data is telling u
 
 ## What I found
 
-**Lab A, the pings:** The number we would defend is missed pings jumping from about 4 a week to 38 in release week (2% to 18% of pings), and it came from the pings table, checked in the stress test.
+**Lab A, the pings:** The number we would defend is missed pings jumping from about 4 a week to 38 in release week (2% to 29% of pings; 37 of 126 on 12–16 Aug), and it came from the pings table, checked in the stress test.
 
 **Lab B, the pings and the tickets:** The pings and the tickets agree it started on 12 Aug and hit the quiet responders, but the pings show it is wider: Vesper and Meteor Mite collapsed with no tickets, and the headline's recovery to 73% hides four responders who are barely asked.
 
-**Lab C, one responder:** What happened to ___ was ___.
+**Lab C, one responder:** What happened to Vesper was going from the first ping on 61 of 72 Old Town callouts to 5 of 34 after missing a few early pings, because a miss counted as a 'no' that never recovered.
