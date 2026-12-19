@@ -61,6 +61,6 @@ Dot handles Vesper from her kitchen counter. Before 4.2, Vesper got the first pi
 
 ## Evidence
 
-**Click through it:** `prototype.html` (Vesper's phone and Dot's console, 4.2 vs 4.3) · `pitch.html` (one-minute pitch)
+**Click through it:** `prototype.html` (choose-your-own-adventure: Vesper's phone, Dot's phone and console, with a 4.2 comparison; ETA sharing and "I'm here"/"Job done" are ideas beyond this 4.3 plan) · `pitch.html` (one-minute pitch)
 
 [Stack rank](https://claude.ai/artifact/Qat7FyxXS7AFYrLLih5vGz) · [Revert model](https://claude.ai/artifact/1dRZPnkLybWvNQGFNsQCdo) · [Score rule model](https://claude.ai/artifact/C14LXuFK7NQn2eBUhu5Up1) · [Code tour](https://claude.ai/artifact/7PHtm1p5DoKcTivwXvfT5X) · Syntheses in `02-super-hearing/` and `03-rewind/`. The models are replays with stated assumptions; answer times and delivery logs would settle the open questions.

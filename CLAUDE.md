@@ -199,6 +199,20 @@ no jargon.
   still be in 03-rewind/prompts.md, the strategy doc and one-pager (correct
   is 29%); answer times (Ravi) and delivery logs (Wen) would settle #1 vs #2.
 
+- Prototype v2 (05-super-speed/prototype.html, artifact
+  https://claude.ai/artifact/FCwUR3egdWEbt6GpKTEhqj): choose-your-own-adventure,
+  one screen at a time with "All screens" and "Compare with today (4.2)";
+  one-tap Take from lock screen; Dot gets a phone alert with one action,
+  "Ring him again" (passes on after 15s); plain status lines, no scores.
+- Trailer: trailer.html (artifact https://claude.ai/artifact/8qxUUtGqoSvvNRoBpttBRj)
+  and trailer.mp4 (1:54, synthesized superhero score, all 15 artifacts);
+  trailer-render.py rebuilds it. Music not yet heard by anyone.
+- Agreed design, not built: a generic /signal-to-brief skill (problem signal
+  -> evidence pack + brief) with 8 hard gates the user can skip (logged):
+  context interview, evidence + synthesis, hypotheses + stress test,
+  stakeholder review, model/test, person-anchored brief, prototype, save.
+  Open: course style vs general default; ship course pages as templates?
+
 ### Open follow-ups (remind the student)
 - Code tour (04-x-ray-vision/codebase-tour.html, artifact
   https://claude.ai/artifact/7PHtm1p5DoKcTivwXvfT5X): student wants to come

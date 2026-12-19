@@ -29,6 +29,38 @@ we should present the top 5 hypothesis to helen and make a recommendation to one
 
 Also make sure the brief is concise for brevity and has takeaways, insights, actionable things etc
 
+### 4.
+
+Let's improve the prototype. Let's make sure it shows the end user experience. I need to see the Hero's view + the handlers. But first lets do a interview where you ask me questions until you're 99% confident what to improve upon
+
+### 5.
+
+C both. The goal is to have initially show one screen, but the option to bring up the comparison if needed.
+
+### 6.
+
+from everything we built in this course - don't build anything - but what useful skill that adds value and fills unmet need. How can we use the material from module 1-module5. It needs to be a generic skill that can go from idea to artificat that keeps the gates we established (e.g. context building through interviews, hypothesis, etc). interview me until you are confident in my ask
+
+### 7.
+
+question - what are the keythings from this course i should take away? and use go forward (using claude in general) not this project
+
+### 8.
+
+Build a hype video i can use for the presentation. Make it cinematic and infinity wars (marvel like), but professional at the same time that tells the story.
+
+### 9.
+
+Can you make an alternate version that is a video. feel free to change anything
+
+### 10.
+
+Make the music sound more hype or superheroish. also make sure it catches all the things we created (artificats and more)
+
+### 11.
+
+Question is there anything from module one that is outstanding? Did we finish the lab and push everything to github etc?
+
 ---
 
 ## What I found
