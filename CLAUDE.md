@@ -213,6 +213,23 @@ no jargon.
   stakeholder review, model/test, person-anchored brief, prototype, save.
   Open: course style vs general default; ship course pages as templates?
 
+- Module 6: review-checklist skill (.claude/skills/review-checklist) has six
+  checks and sends a brief back only on a Fail. A task runs it Mondays about 9am
+  on the four briefs and writes 06-sidekicks/monday-run.md. All four go back;
+  Requisition Approval Chains first (one ask grew into five).
+- brief.md now has targets (unanswered under 8%, others' misses under 6%, three
+  areas under 12%), a rollback line (above 11.1%) and what was ruled out. Targets
+  are proposals; owners and Supply still have to agree.
+- final-presentation.html, "A fair race" (artifact
+  https://claude.ai/artifact/2bviFBWotkwgvnLRSeYjrA): 11 chapters as slides or
+  interactive, plus hype.mp4, a 46s opening film (keep both in one folder). The
+  student preferred the restrained, professional cut over the comic one.
+- Dot's full line is "It didn't used to feel like a fair race, phone to stairs, and
+  now it does, and he loses it more than he wins it." The brief, pitch and trailer
+  quote only the first half, which changes the meaning. Not yet fixed.
+- Still open: nobody has checked the music by ear; the trailer says "all signed
+  off", but those stakeholders were role-played.
+
 ### Open follow-ups (remind the student)
 - Code tour (04-x-ray-vision/codebase-tour.html, artifact
   https://claude.ai/artifact/7PHtm1p5DoKcTivwXvfT5X): student wants to come

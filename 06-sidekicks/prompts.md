@@ -19,9 +19,35 @@ GitHub.
 
 ### 1.
 
+let's do the checks first then
+
 ### 2.
 
+first interview me to make sure it's to my liking.
+
 ### 3.
+
+start Lab B, the schedule
+
+### 4.
+
+What's the last thing we need to do? the presentation etc?
+
+### 5.
+
+did everything get pushed to github?
+
+### 6.
+
+Read CLAUDE.md, the prompts.md file in each module folder, and 05-super-speed/brief.md. Build a final presentation that is creative. it allows the user to choose their own adventure in terms of being a regular slide dec or interactive.
+
+### 7.
+
+Ok, now let's make a hype to accompany the slides
+
+### 8.
+
+Make the video more professional but it can still be creative and visually appealing.
 
 ---
 
