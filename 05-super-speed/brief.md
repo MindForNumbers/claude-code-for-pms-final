@@ -16,6 +16,18 @@ Dot handles Vesper from her kitchen counter. Before 4.2, Vesper got the first pi
 - **The quiet weeks:** each miss counted as a "no" that never wears off, so his callouts now go to responders from other areas.
 - **Her ask:** "something that tells me too." Today nobody tells her, or us.
 
+## What success looks like
+
+At the end of the two-week test, measured weekly by Ravi against last August:
+
+| Measure | Before 4.2 | Today | Target by end of test |
+|---|---|---|---|
+| Unanswered callouts | 5.5% | 11.1% | **under 8%** (the revert model expects 7–10%) |
+| Missed pings, everyone but the quiet four | about 2% | about 12% | **under 6%** |
+| Riverside, Southport, Kingsbridge unfilled | about 5% | 21–26% | **under 12%** |
+
+**Roll back to 60s if** unanswered callouts rise above 11.1% in either week. Targets are my proposal, to agree with Helen and Ravi.
+
 ## Insights
 
 - **Unanswered callouts doubled** (5.5% → 11.1%), and all of the rise is missed pings. Turn-downs didn't change.
@@ -50,7 +62,17 @@ Dot handles Vesper from her kitchen counter. Before 4.2, Vesper got the first pi
 | After test | Gentler rule (a miss costs less; scores recover), then reset the four | Build | Wen |
 | After test | Start the ping wait when the phone shows the ping | Build | Marcus |
 
-**Rule:** one change at a time, so we can tell what worked. Owners are my suggestions; none have agreed yet.
+**Rule:** one change at a time, so we can tell what worked.
+
+**Before Helen signs off:**
+- **Owners:** each named owner confirms (Marcus, Sofia, Wen, Ravi, Nadia). These are my suggestions until they do.
+- **Supply:** the test changes only the ping wait, which doesn't touch the availability record Supply reads, so it can start without them. The gentler score rule and reset don't start until Supply confirms their maintenance booking isn't affected.
+
+## Ruled out, and what would change this
+
+- **Ruled out:** a seasonal dip and responder fatigue, both tested in the stress test. The drop is a step change on release day.
+- **Not enough on its own:** going back to 90s. The revert model shows it brings coverage back but doesn't restore the four.
+- **What would change the recommendation:** if delivery logs show most misses are pings that never arrive, fixing delivery comes first and the window test second.
 
 ## Out of scope
 

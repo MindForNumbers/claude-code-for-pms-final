@@ -27,6 +27,6 @@ GitHub.
 
 ## What I found
 
-**Lab A, the skill:** My skill checks ___, and on my director brief it flagged ___.
+**Lab A, the skill:** My skill checks six things (a real person it happens to, a success measure with a baseline, an agreed owner, tight scope, how sure we are and what was ruled out, and other teams it affects), and on my director brief it flagged no success target, owners not yet agreed, no ruled-out section and Supply not yet cleared.
 
-**Lab B, the schedule:** I would send back ___ first, because ___.
+**Lab B, the schedule:** I would send back Requisition Approval Chains first, because a one-line ask (a second sign-off on purchases over $2,000) grew into five features with phasing left TBD, and its owner, measure and timing can't be judged until it's cut back.
