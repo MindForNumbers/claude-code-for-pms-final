@@ -77,7 +77,7 @@ SCENES = [
  dict(d=5, mus='quiet', hits=[(2, 'mid')], el=[T('OLD TOWN', 26, 'medium', y=-210, color=MUTE, track=16, t0=.1), T('VESPER', 130, metal=True, y=-110, t0=.2),
    T('61/72', 150, x=-320, y=70, t0=1.0, anim='cut'), T('→', 90, 'sf', y=60, color=MUTE, t0=1.5), T('5/34', 150, x=320, y=70, color=HOT, glow=True, t0=2.0, anim='cut'),
    T('FIRST CALLS IN HIS OWN AREA, BEFORE AND AFTER', 22, 'medium', y=200, color=MUTE, track=8, t0=2.5)]),
- dict(d=6, mus='quiet', quiet=True, el=[T('“It didn’t used to feel like a fair race.”', 66, 'italic', y=-24, t0=.5), T('AUNT DOT   ·   HIS HANDLER', 24, 'medium', y=80, color=MUTE, track=14, t0=1.8)]),
+ dict(d=6, mus='quiet', quiet=True, el=[T('“He loses it more than he wins it.”', 66, 'italic', y=-24, t0=.5), T('AUNT DOT   ·   HIS HANDLER', 24, 'medium', y=80, color=MUTE, track=14, t0=1.8)]),
  dict(d=4, mus='stop', riser_in=True, hits=[(0, 'huge')], el=[T("ONE NUMBER WON'T FIX IT", 124, metal=True, sweep=True, glow=True, anim='cut')]),
  dict(d=6, mus='hero', ticks=[.5, 1, 1.5, 2], el=[T('THE PLAN', 26, 'medium', y=-210, color=MUTE, track=16, t0=.1)] + sum([[
    R(330, 4, -100, x=x, t0=.5 + .5 * k), T(a, 40, 'demi', x=x, y=-40, t0=.5 + .5 * k), T(b, 26, 'regular', x=x, y=14, color=MUTE, t0=.65 + .5 * k)]

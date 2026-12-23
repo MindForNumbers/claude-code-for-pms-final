@@ -225,8 +225,9 @@ no jargon.
   interactive, plus hype.mp4, a 46s opening film (keep both in one folder). The
   student preferred the restrained, professional cut over the comic one.
 - Dot's full line is "It didn't used to feel like a fair race, phone to stairs, and
-  now it does, and he loses it more than he wins it." The brief, pitch and trailer
-  quote only the first half, which changes the meaning. Not yet fixed.
+  now it does, and he loses it more than he wins it." Never quote only the first
+  half: it changes the meaning. Brief and trailer now use "he loses it more than
+  he wins it."
 - Still open: nobody has checked the music by ear; the trailer says "all signed
   off", but those stakeholders were role-played.
 

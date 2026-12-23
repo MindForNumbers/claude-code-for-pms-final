@@ -12,7 +12,7 @@
 
 Dot handles Vesper from her kitchen counter. Before 4.2, Vesper got the first ping for **61 of 72** callouts in Old Town. Since 17 Aug, he's had **5 of 34**.
 
-- **The race:** the phone buzzes, he runs downstairs, and the ping is gone. Dot says it "didn't used to feel like a fair race." (The window was cut from 90 to 60 seconds.)
+- **The race:** the phone buzzes, he runs downstairs, and the ping is gone. Dot says "he loses it more than he wins it." (The window was cut from 90 to 60 seconds.)
 - **The quiet weeks:** each miss counted as a "no" that never wears off, so his callouts now go to responders from other areas.
 - **Her ask:** "something that tells me too." Today nobody tells her, or us.
 
